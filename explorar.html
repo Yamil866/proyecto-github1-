@@ -1,10 +1,4 @@
 <!DOCTYPE html>
-<html> <!-- Botones táctiles para celular -->
-<div class="controles-movil">
-    <button class="btn-movil btn-izq">◀</button>
-    <button class="btn-movil btn-der">▶</button>
-    <button class="btn-movil btn-disparo">🔫</button>
-</div>
 
 <head>
     <title>🔧 Explorar — Buscar repuestos</title>
@@ -25,7 +19,12 @@
     </div>
     <div class="instruccion">⬅️➡️⬆️⬇️ Flechas para moverte | ¡Encontrá las 5 partes perdidas!</div>
     <canvas id="mapa"></canvas>
-
+<!-- Botones táctiles para celular -->
+<div class="controles-movil">
+    <button class="btn-movil btn-izq">◀</button>
+    <button class="btn-movil btn-der">▶</button>
+    <button class="btn-movil btn-disparo">🔫</button>
+</div>
     <script>
         const canvas = document.getElementById('mapa');
         const ctx = canvas.getContext('2d');
