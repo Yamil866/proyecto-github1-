@@ -1,10 +1,6 @@
 ```
 <!DOCTYPE html>
-<html> <!-- Botones táctiles para celular -->
-<div class="controles-movil">
-    <button class="btn-movil btn-izq">◀</button>
-    <button class="btn-movil btn-der">▶</button>
-    <button class="btn-movil btn-disparo">🔫</button>
+<html> 
 </div>
 
 <head>
@@ -15,7 +11,13 @@
         canvas { display: block; background: #000; }
         .ui { position: absolute; top: 10px; left: 15px; color: white; z-index: 10; font-size: 18px; }
         .volver { position: absolute; top: 10px; right: 15px; color: #aaa; text-decoration: none; font-size: 16px; z-index: 20; }
-    </style>.controles {
+   </div><!-- Botones táctiles para celular -->
+<div class="controles-movil">
+    <button class="btn-movil btn-izq">◀</button>
+    <button class="btn-movil btn-der">▶</button>
+    <button class="btn-movil btn-disparo">🔫</button>
+
+  </style>.controles {
             position: absolute;
             bottom: 10px;
             left: 10px;
@@ -52,8 +54,20 @@
 <body>
     <a href="index.html" class="volver">← Volver</a>
     <div class="ui">Puntos: <span id="puntaje">0</span> &nbsp; ❤️ <span id="vidas">3</span></div>
-    <canvas id="juego"></canvas>
+    <canvas id="juego"></canvas> 
 
+    </div>
+
+    <!-- 🟦 CONTROLES TÁCTILES -->
+    <div class="controles">
+        <div></div>
+        <button class="boton-control" id="btnArriba">⬆️</button>
+        <div></div>
+        <button class="boton-control" id="btnIzquierda">⬅️</button>
+        <button class="boton-control" id="btnAbajo">⬇️</button>
+        <button class="boton-control" id="btnDerecha">➡️</button>
+    </div>
+    <button class="boton-disparo" id="btnDisparo">🔫</button>
     <script>
         const canvas = document.getElementById('juego');
         const ctx = canvas.getContext('2d');
