@@ -1,8 +1,5 @@
-```
 <!DOCTYPE html>
-<html> 
-</div>
-
+<html>
 <head>
     <title>🌙 Misión 2 — Invasión Lunar</title>
     <style>
@@ -11,16 +8,12 @@
         canvas { display: block; background: #000; }
         .ui { position: absolute; top: 10px; left: 15px; color: white; z-index: 10; font-size: 18px; }
         .volver { position: absolute; top: 10px; right: 15px; color: #aaa; text-decoration: none; font-size: 16px; z-index: 20; }
-   </div><!-- Botones táctiles para celular -->
-<div class="controles-movil">
-    <button class="btn-movil btn-izq">◀</button>
-    <button class="btn-movil btn-der">▶</button>
-    <button class="btn-movil btn-disparo">🔫</button>
-
-  </style>.controles {
+        
+        /* Controles táctiles para celular */
+        .controles {
             position: absolute;
-            bottom: 10px;
-            left: 10px;
+            bottom: 20px;
+            left: 20px;
             z-index: 15;
             display: grid;
             grid-template-columns: repeat(3, 70px);
@@ -35,28 +28,36 @@
             font-size: 24px;
             border: 2px solid #fff;
             touch-action: manipulation;
+            user-select: none;
+        }
+        .boton-control:active {
+            background: rgba(255,255,255,0.5);
         }
         .boton-disparo {
             position: absolute;
-            bottom: 20px;
-            right: 20px;
+            bottom: 30px;
+            right: 30px;
             width: 90px;
             height: 90px;
             border-radius: 50%;
             background: rgba(255, 235, 59, 0.6);
             color: #000;
             font-size: 22px;
+            font-weight: bold;
             border: 3px solid #ffeb3b;
-            z-index:15;
+            z-index: 15;
             touch-action: manipulation;
+            user-select: none;
         }
+        .boton-disparo:active {
+            background: rgba(255, 235, 59, 0.9);
+        }
+    </style>
 </head>
 <body>
     <a href="index.html" class="volver">← Volver</a>
     <div class="ui">Puntos: <span id="puntaje">0</span> &nbsp; ❤️ <span id="vidas">3</span></div>
-    <canvas id="juego"></canvas> 
-
-    </div>
+    <canvas id="juego"></canvas>
 
     <!-- 🟦 CONTROLES TÁCTILES -->
     <div class="controles">
@@ -68,6 +69,7 @@
         <button class="boton-control" id="btnDerecha">➡️</button>
     </div>
     <button class="boton-disparo" id="btnDisparo">🔫</button>
+
     <script>
         const canvas = document.getElementById('juego');
         const ctx = canvas.getContext('2d');
@@ -121,8 +123,34 @@
             });
         }, 1200);
 
+        // ⌨️ Controles de teclado
         document.addEventListener('keydown', e => teclas[e.key] = true);
         document.addEventListener('keyup', e => teclas[e.key] = false);
+
+        // 📱 Controles táctiles del celular
+        const btnArriba = document.getElementById('btnArriba');
+        const btnAbajo = document.getElementById('btnAbajo');
+        const btnIzquierda = document.getElementById('btnIzquierda');
+        const btnDerecha = document.getElementById('btnDerecha');
+        const btnDisparo = document.getElementById('btnDisparo');
+
+        function activarTecla(tecla) { teclas[tecla] = true; }
+        function desactivarTecla(tecla) { teclas[tecla] = false; }
+
+        btnArriba.addEventListener('touchstart', e => { e.preventDefault(); activarTecla('ArrowUp'); });
+        btnArriba.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla('ArrowUp'); });
+
+        btnAbajo.addEventListener('touchstart', e => { e.preventDefault(); activarTecla('ArrowDown'); });
+        btnAbajo.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla('ArrowDown'); });
+
+        btnIzquierda.addEventListener('touchstart', e => { e.preventDefault(); activarTecla('ArrowLeft'); });
+        btnIzquierda.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla('ArrowLeft'); });
+
+        btnDerecha.addEventListener('touchstart', e => { e.preventDefault(); activarTecla('ArrowRight'); });
+        btnDerecha.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla('ArrowRight'); });
+
+        btnDisparo.addEventListener('touchstart', e => { e.preventDefault(); activarTecla(' '); });
+        btnDisparo.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla(' '); });
 
         function actualizar() {
             // 🛸 Mover nave
@@ -263,4 +291,3 @@
     </script>
 </body>
 </html>
-```
