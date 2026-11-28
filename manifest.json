@@ -1,0 +1,16 @@
+{
+  "name": "Misión Espacial 🛸",
+  "short_name": "Misión Espacial",
+  "description": "Juego de ovni para celular sin internet",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0b2b",
+  "theme_color": "#ffeb3b",
+  "icons": [
+    {
+      "src": "icono.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
