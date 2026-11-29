@@ -23,17 +23,20 @@
             background: rgba(30,30,60,0.6); padding: 6px 10px; border-radius: 4px;
         }
         
-        /* ✅ Estilos de los botones táctiles */
-        .controles-movil {
+        /* ✅ BOTONES IGUALES A LOS DEMÁS JUEGOS */
+        .controles {
             position: absolute; bottom: 25px; left: 0; right: 0;
-            display: flex; justify-content: center; gap: 12px; z-index: 20;
+            display: flex; justify-content: center; z-index: 20;
         }
-        .btn-movil {
-            width: 65px; height: 65px; border-radius: 50%; border: none;
+        .flechas {
+            display: grid; grid-template-columns: repeat(3, 55px); gap: 4px;
+        }
+        .btn {
+            width: 55px; height: 55px; border-radius: 50%; border: none;
             background: rgba(80,160,255,0.3); border: 2px solid rgba(150,200,255,0.5);
-            color: #fff; font-size: 22px; touch-action: manipulation;
+            color: #fff; font-size: 20px; touch-action: manipulation;
         }
-        .btn-movil:active { background: rgba(80,160,255,0.5); }
+        .btn:active { background: rgba(80,160,255,0.5); }
     </style>
 </head>
 <body>
@@ -47,11 +50,16 @@
     
     <canvas id="juego"></canvas>
 
-    <!-- 📱 Botones táctiles en su lugar correcto -->
-    <div class="controles-movil">
-        <button class="btn-movil btn-izq">◀</button>
-        <button class="btn-movil btn-disparo">🔫</button>
-        <button class="btn-movil btn-der">▶</button>
+    <!-- ✅ MISMA DISPOSICIÓN DE BOTONES -->
+    <div class="controles">
+        <div class="flechas">
+            <div></div>
+            <button class="btn" id="btnArr">⬆️</button>
+            <div></div>
+            <button class="btn" id="btnIzq">⬅️</button>
+            <button class="btn" id="btnAba">⬇️</button>
+            <button class="btn" id="btnDer">➡️</button>
+        </div>
     </div>
 
     <script>
@@ -61,7 +69,7 @@
         canvas.height = window.innerHeight;
 
         let nave = { x: canvas.width/2 - 30, y: canvas.height - 100, w: 60, h: 40, vel: 6 };
-        let balas = [], rocas = [], comida = [], meteoros = [];
+        let balas = [], rocas = [], comida = [];
         let puntaje = 0, vidas = 3, naveMejorada = false;
         let teclas = {}, ultimoDisparo = 0, estrellas = [];
 
@@ -79,32 +87,25 @@
         document.addEventListener('keydown', e => teclas[e.key] = true);
         document.addEventListener('keyup', e => teclas[e.key] = false);
 
-        // 📱 Conexión de botones táctiles
-        const btnIzq = document.querySelector('.btn-izq');
-        const btnDer = document.querySelector('.btn-der');
-        const btnDisparo = document.querySelector('.btn-disparo');
-        
+        // ✅ BOTONES TÁCTILES CONECTADOS
         function presionar(tecla) { teclas[tecla] = true; }
         function soltar(tecla) { teclas[tecla] = false; }
         
-        btnIzq.addEventListener('touchstart', e => { e.preventDefault(); presionar('ArrowLeft'); });
-        btnIzq.addEventListener('touchend', () => soltar('ArrowLeft'));
-        btnIzq.addEventListener('mousedown', () => presionar('ArrowLeft'));
-        btnIzq.addEventListener('mouseup', () => soltar('ArrowLeft'));
-        
-        btnDer.addEventListener('touchstart', e => { e.preventDefault(); presionar('ArrowRight'); });
-        btnDer.addEventListener('touchend', () => soltar('ArrowRight'));
-        btnDer.addEventListener('mousedown', () => presionar('ArrowRight'));
-        btnDer.addEventListener('mouseup', () => soltar('ArrowRight'));
-        
-        // El botón de disparo ya funciona automático, pero acá lo conectamos si querés usarlo
-        btnDisparo.addEventListener('touchstart', e => {
-            e.preventDefault();
-            if(Date.now() - ultimoDisparo > (naveMejorada ? 250 : 400)) {
-                disparar();
-            }
-        });
-        
+        document.getElementById('btnArr').addEventListener('touchstart', e => { e.preventDefault(); presionar('ArrowUp'); });
+        document.getElementById('btnArr').addEventListener('touchend', () => soltar('ArrowUp'));
+        document.getElementById('btnAba').addEventListener('touchstart', e => { e.preventDefault(); presionar('ArrowDown'); });
+        document.getElementById('btnAba').addEventListener('touchend', () => soltar('ArrowDown'));
+        document.getElementById('btnIzq').addEventListener('touchstart', e => { e.preventDefault(); presionar('ArrowLeft'); });
+        document.getElementById('btnIzq').addEventListener('touchend', () => soltar('ArrowLeft'));
+        document.getElementById('btnDer').addEventListener('touchstart', e => { e.preventDefault(); presionar('ArrowRight'); });
+        document.getElementById('btnDer').addEventListener('touchend', () => soltar('ArrowRight'));
+
+        if(localStorage.getItem('naveMejorada') === 'si') {
+            naveMejorada = true;
+            nave.vel = 9;
+            document.getElementById('estado-nave').textContent = 'Nave: ⚡MEJORADA⚡';
+        }
+
         function disparar() {
             balas.push({ x: nave.x + nave.w/2 - 3, y: nave.y, w: 6, h: 15 });
             if(naveMejorada) {
@@ -112,12 +113,6 @@
                 balas.push({ x: nave.x + nave.w - 14, y: nave.y + 10, w: 4, h: 12 });
             }
             ultimoDisparo = Date.now();
-        }
-
-        if(localStorage.getItem('naveMejorada') === 'si') {
-            naveMejorada = true;
-            nave.vel = 9;
-            document.getElementById('estado-nave').textContent = 'Nave: ⚡MEJORADA⚡';
         }
 
         function actualizar() {
