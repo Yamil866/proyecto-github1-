@@ -1,153 +1,548 @@
-window.addEventListener('resize', ajustarCanvas);
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>👾 Misión Final — Jefe Marciano</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #040611;
+            overflow: hidden;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            touch-action: none;
+        }
+        canvas { display: block; }
 
-        function dibujarNave() {
-            // Parpadeo si está invulnerable
-            if (Date.now() < invulnerableHasta && Math.floor(Date.now() / 80) % 2 === 0) {
-                return;
+        .ui {
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            color: #f4f7ff;
+            z-index: 10;
+            font-size: 17px;
+            font-weight: bold;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .progreso-wrap {
+            width: 130px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(150, 210, 255, 0.5);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progreso-barra {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #4ade80);
+            transition: width 0.12s linear;
+        }
+
+        /* Barra de vida del Jefe Marciano */
+        .jefe-hud {
+            position: absolute;
+            top: 52px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(420px, 84vw);
+            z-index: 12;
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: rgba(15, 23, 42, 0.75);
+            padding: 8px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+        }
+        .jefe-hud.activo {
+            display: flex;
+        }
+        .jefe-titulo {
+            color: #fca5a5;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .jefe-barra-wrap {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .jefe-barra {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ef4444, #f97316, #a855f7);
+            transition: width 0.12s linear;
+        }
+
+        .volver {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 16px;
+            z-index: 20;
+            background: rgba(15, 23, 42, 0.7);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Controles táctiles para celular */
+        .controles {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            z-index: 15;
+            display: grid;
+            grid-template-columns: repeat(3, 68px);
+            gap: 8px;
+        }
+        .boton-control {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.22);
+            color: white;
+            font-size: 24px;
+            border: 2px solid rgba(255,255,255,0.75);
+            touch-action: manipulation;
+            user-select: none;
+            backdrop-filter: blur(4px);
+        }
+        .boton-control:active {
+            background: rgba(255,255,255,0.48);
+        }
+        .boton-disparo {
+            position: absolute;
+            bottom: 30px;
+            right: 28px;
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: rgba(255, 235, 59, 0.72);
+            color: #090d16;
+            font-size: 24px;
+            font-weight: bold;
+            border: 3px solid #fff59d;
+            z-index: 15;
+            touch-action: manipulation;
+            user-select: none;
+            box-shadow: 0 0 18px rgba(255, 235, 59, 0.45);
+        }
+        .boton-disparo:active {
+            background: rgba(255, 235, 59, 0.96);
+        }
+
+        /* Pantalla final / Game Over */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 18, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            padding: 20px;
+        }
+        .overlay.activo {
+            display: flex;
+        }
+        .modal {
+            background: linear-gradient(160deg, #111c33, #0b1120);
+            border: 2px solid rgba(125, 211, 252, 0.55);
+            border-radius: 20px;
+            padding: 32px 26px;
+            text-align: center;
+            color: #fff;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+        }
+        .modal h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+            color: #7dd3fc;
+        }
+        .modal p {
+            font-size: 18px;
+            margin-bottom: 22px;
+            color: #e2e8f0;
+        }
+        .btn-reiniciar {
+            background: linear-gradient(90deg, #38bdf8, #22c55e);
+            color: #04101f;
+            border: none;
+            padding: 12px 24px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="volver">← Volver</a>
+
+    <div class="ui">
+        <span>Puntos: <span id="puntaje">0</span></span>
+        <span>❤️ <span id="vidas">3</span></span>
+        <div class="progreso-wrap" title="Progreso hacia la Zona del Jefe">
+            <div class="progreso-barra" id="barraProgreso"></div>
+        </div>
+        <span id="porcentajeMision">0%</span>
+    </div>
+
+    <div class="jefe-hud" id="jefeHud">
+        <div class="jefe-titulo">
+            <span>👾 EMPERADOR MARCIANO ZORG</span>
+            <span id="jefeHpTexto">100%</span>
+        </div>
+        <div class="jefe-barra-wrap">
+            <div class="jefe-barra" id="barraJefe"></div>
+        </div>
+    </div>
+
+    <canvas id="juego"></canvas>
+
+    <!-- 🟦 CONTROLES TÁCTILES -->
+    <div class="controles">
+        <div></div>
+        <button class="boton-control" id="btnArriba">⬆️</button>
+        <div></div>
+        <button class="boton-control" id="btnIzquierda">⬅️</button>
+        <button class="boton-control" id="btnAbajo">⬇️</button>
+        <button class="boton-control" id="btnDerecha">➡️</button>
+    </div>
+    <button class="boton-disparo" id="btnDisparo">🔫</button>
+
+    <!-- 🏁 MENSAJE FINAL -->
+    <div class="overlay" id="overlayFinal">
+        <div class="modal">
+            <h1 id="tituloFinal">🚀 MISIÓN COMPLETA</h1>
+            <p id="detalleFinal">¡Derrotaste al Jefe Marciano!</p>
+            <button class="btn-reiniciar" id="btnReiniciar">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('juego');
+        const ctx = canvas.getContext('2d');
+
+        function redimensionar() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            if (jefe) {
+                jefe.x = Math.min(jefe.x, canvas.width - jefe.w - 24);
+                const minY = montañaArriba[0].h + 24;
+                const maxY = canvas.height - montañaAbajo[0].h - jefe.h - 24;
+                jefe.y = Math.max(minY, Math.min(maxY, jefe.y));
             }
+        }
+        redimensionar();
+        window.addEventListener('resize', redimensionar);
 
-            const cx = nave.x + nave.w / 2;
-            const cy = nave.y + nave.h / 2;
+        // 🎯 Configuración de la misión y el jefe
+        const META_DISTANCIA = 3800; // Distancia antes de que aparezca el Jefe Marciano
+        let distanciaRecorrida = 0;
+        let estadoJuego = 'jugando'; // 'jugando' | 'victoria' | 'derrota'
+        let jefe = null;
+        let balasJefe = [];
+        let invulnerableTimer = 0;
 
-            ctx.save();
-            // Cúpula del OVNI
-            ctx.fillStyle = '#80deea';
-            ctx.beginPath();
-            ctx.arc(cx, cy - 4, nave.w * 0.24, Math.PI, 0);
-            ctx.fill();
+        let nave = {
+            x: Math.min(110, canvas.width * 0.18),
+            y: canvas.height / 2 - 20,
+            w: 62,
+            h: 38,
+            vel: 5.4,
+            estela: []
+        };
 
-            // Disco metálico del OVNI
-            ctx.fillStyle = '#4fc3f7';
-            ctx.beginPath();
-            ctx.ellipse(cx, cy + 2, nave.w * 0.5, nave.h * 0.28, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#e1f5fe';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
+        let balas = [], asteroides = [], comida = [], cometas = [];
+        let puntaje = 0, vidas = 3, teclas = {}, ultimoDisparo = 0;
+        let estrellas = [], nebulosas = [], montañaArriba = [], montañaAbajo = [];
 
-            // Luces del OVNI
-            const luces = ['#ffeb3b', '#69f0ae', '#ff5252'];
-            for (let i = -1; i <= 1; i++) {
-                ctx.fillStyle = luces[i + 1];
-                ctx.beginPath();
-                ctx.arc(cx + i * 12, cy + 3, 3, 0, Math.PI * 2);
-                ctx.fill();
+        // 🌌 Nebulosas suaves de fondo
+        function crearNebulosas() {
+            nebulosas = [
+                { x: canvas.width * 0.25, y: canvas.height * 0.3, r: 220, color: 'rgba(56, 189, 248, 0.08)' },
+                { x: canvas.width * 0.72, y: canvas.height * 0.65, r: 260, color: 'rgba(168, 85, 247, 0.09)' },
+                { x: canvas.width * 0.55, y: canvas.height * 0.22, r: 190, color: 'rgba(74, 222, 128, 0.06)' }
+            ];
+        }
+        crearNebulosas();
+
+        // ⭐ Estrellas de fondo con parpadeo y paralaje
+        for (let i = 0; i < 220; i++) {
+            estrellas.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                tam: Math.random() * 1.8 + 0.4,
+                vel: Math.random() * 1.2 + 0.3,
+                fase: Math.random() * Math.PI * 2
+            });
+        }
+
+        // 🌑 Montañas lunares arriba y abajo
+        for (let x = 0; x < canvas.width + 80; x += 40) {
+            montañaArriba.push({ x, h: 35 + Math.random() * 65 });
+            montañaAbajo.push({ x, h: 35 + Math.random() * 65 });
+        }
+
+        // 👾 Crear Jefe Marciano en el extremo derecho
+        function crearJefeMarciano() {
+            const hpMax = 120;
+            jefe = {
+                x: canvas.width + 120,
+                objetivoX: Math.max(canvas.width * 0.72, canvas.width - 175),
+                y: canvas.height / 2 - 65,
+                w: 125,
+                h: 130,
+                velY: 2.3,
+                hp: hpMax,
+                hpMax,
+                ultimoDisparo: Date.now(),
+                patronIndex: 0,
+                flashGolpe: 0,
+                pulso: 0
+            };
+            document.getElementById('jefeHud').classList.add('activo');
+            actualizarBarraJefe();
+        }
+
+        function actualizarBarraJefe() {
+            if (!jefe) return;
+            const pct = Math.max(0, Math.round((jefe.hp / jefe.hpMax) * 100));
+            document.getElementById('barraJefe').style.width = pct + '%';
+            document.getElementById('jefeHpTexto').textContent = pct + '%';
+        }
+
+        // ☄️ Generar cometas periódicamente
+        function generarCometa() {
+            if (estadoJuego !== 'jugando') return;
+            const desdeArriba = Math.random() > 0.45;
+            cometas.push({
+                x: desdeArriba ? Math.random() * canvas.width * 0.9 + canvas.width * 0.2 : canvas.width + 60,
+                y: desdeArriba ? -30 : Math.random() * (canvas.height * 0.55),
+                vx: -(4.5 + Math.random() * 3.5),
+                vy: 2.2 + Math.random() * 2.4,
+                largo: 75 + Math.random() * 65,
+                radio: 3 + Math.random() * 2.2
+            });
+        }
+        setInterval(generarCometa, 3600);
+        generarCometa();
+
+        // 🍎 Comida/frutas para recolectar (ayudan a sumar puntos durante la pelea)
+        const frutas = ['🍎', '🍊', '🍇', '🍓', '🥕', '🌽', '🍌'];
+        setInterval(() => {
+            if (estadoJuego !== 'jugando') return;
+            if (Math.random() > 0.42) {
+                const techo = montañaArriba[0].h + 35;
+                const piso = canvas.height - montañaAbajo[0].h - 55;
+                comida.push({
+                    x: canvas.width + 30,
+                    y: techo + Math.random() * Math.max(40, piso - techo),
+                    tipo: frutas[Math.floor(Math.random() * frutas.length)],
+                    vel: 2.2
+                });
             }
-            ctx.restore();
+        }, 1800);
+
+        // 🪨 Generar asteroides antes de la llegada del jefe (y esporádicos después)
+        const paletasAsteroides = [
+            { cuerpo: '#9a634b', borde: '#c58b70', crater: '#6f4230' },
+            { cuerpo: '#84596b', borde: '#b07f93', crater: '#5c3a48' },
+            { cuerpo: '#8c6d46', borde: '#b89465', crater: '#61492c' }
+        ];
+
+        function crearPoligonoAsteroide(radio, puntas) {
+            const vertices = [];
+            for (let i = 0; i < puntas; i++) {
+                const angulo = (i / puntas) * Math.PI * 2;
+                const variacion = 0.72 + Math.random() * 0.42;
+                vertices.push({
+                    x: Math.cos(angulo) * radio * variacion,
+                    y: Math.sin(angulo) * radio * variacion
+                });
+            }
+            return vertices;
         }
 
-        function dibujarJefe() {
-            const golpeado = Date.now() < flashJefeHasta;
-            const cx = jefe.x + jefe.w / 2;
-            const cy = jefe.y + jefe.h / 2;
+        setInterval(() => {
+            if (estadoJuego !== 'jugando') return;
+            if (jefe && Math.random() > 0.35) return; // Menos asteroides cuando ya está el jefe
 
-            ctx.save();
-            // Cuerpo del villano / nave nodriza
-            ctx.fillStyle = golpeado ? '#ffffff' : (jefe.fase === 3 ? '#d50000' : jefe.fase === 2 ? '#ff6d00' : '#7b1fa2');
-            ctx.beginPath();
-            ctx.ellipse(cx, cy, jefe.w * 0.5, jefe.h * 0.45, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#ff8a80';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
+            const radio = 16 + Math.random() * 14;
+            const puntas = 7 + Math.floor(Math.random() * 5);
+            const paleta = paletasAsteroides[Math.floor(Math.random() * paletasAsteroides.length)];
+            const techo = montañaArriba[0].h + radio + 15;
+            const piso = canvas.height - montañaAbajo[0].h - radio - 15;
 
-            // Ojos amenazantes del villano
-            ctx.fillStyle = golpeado ? '#111' : '#ffeb3b';
-            ctx.beginPath();
-            ctx.arc(cx - 18, cy - 8, 9, 0, Math.PI * 2);
-            ctx.arc(cx + 6, cy - 8, 9, 0, Math.PI * 2);
-            ctx.fill();
+            asteroides.push({
+                x: canvas.width + radio + 20,
+                y: techo + Math.random() * Math.max(40, piso - techo),
+                r: radio,
+                velX: 2.1 + Math.random() * 1.9,
+                velY: (Math.random() - 0.5) * 0.9,
+                rotacion: Math.random() * Math.PI * 2,
+                velRot: (Math.random() - 0.5) * 0.035,
+                vertices: crearPoligonoAsteroide(radio, puntas),
+                paleta,
+                crateres: [
+                    { dx: -radio * 0.25, dy: -radio * 0.2, cr: radio * 0.22 },
+                    { dx: radio * 0.28, dy: radio * 0.22, cr: radio * 0.16 }
+                ]
+            });
+        }, 1350);
 
-            // Pupilas
-            ctx.fillStyle = '#111';
-            ctx.beginPath();
-            ctx.arc(cx - 21, cy - 8, 4, 0, Math.PI * 2);
-            ctx.arc(cx + 3, cy - 8, 4, 0, Math.PI * 2);
-            ctx.fill();
+        // ⌨️ Controles de teclado
+        document.addEventListener('keydown', e => {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+                e.preventDefault();
+            }
+            teclas[e.key] = true;
+        });
+        document.addEventListener('keyup', e => teclas[e.key] = false);
 
-            // Boca / cañón
-            ctx.strokeStyle = '#ff1744';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(cx - 28, cy + 16);
-            ctx.lineTo(cx - 6, cy + 16);
-            ctx.stroke();
-            ctx.restore();
+        // 📱 Controles táctiles del celular
+        const enlazarBoton = (id, tecla) => {
+            const el = document.getElementById(id);
+            el.addEventListener('touchstart', e => { e.preventDefault(); teclas[tecla] = true; });
+            el.addEventListener('touchend', e => { e.preventDefault(); teclas[tecla] = false; });
+        };
+        enlazarBoton('btnArriba', 'ArrowUp');
+        enlazarBoton('btnAbajo', 'ArrowDown');
+        enlazarBoton('btnIzquierda', 'ArrowLeft');
+        enlazarBoton('btnDerecha', 'ArrowRight');
+        enlazarBoton('btnDisparo', ' ');
+
+        function recibirDanioJugador() {
+            if (invulnerableTimer > 0 || estadoJuego !== 'jugando') return;
+            vidas--;
+            invulnerableTimer = 65; // ~1 segundo de invulnerabilidad
+            document.getElementById('vidas').textContent = Math.max(0, vidas);
+            if (vidas <= 0) {
+                mostrarFinal(false);
+            }
         }
 
-        function dibujar() {
-            const grad = ctx.createRadialGradient(
-                canvas.width * 0.75, canvas.height * 0.4, 40,
-                canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height)
-            );
-            grad.addColorStop(0, '#1a103c');
-            grad.addColorStop(0.55, '#090b1e');
-            grad.addColorStop(1, '#050510');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        function mostrarFinal(victoria) {
+            estadoJuego = victoria ? 'victoria' : 'derrota';
+            const overlay = document.getElementById('overlayFinal');
+            const titulo = document.getElementById('tituloFinal');
+            const detalle = document.getElementById('detalleFinal');
 
-            // Estrellas
-            estrellas.forEach((s) => {
-                const alpha = 0.45 + 0.55 * Math.sin(s.parpadeo);
-                ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.tam, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            // Comida / bonus
-            ctx.font = '24px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            comida.forEach((c) => {
-                ctx.fillText(c.tipo, c.x + c.w / 2, c.y + c.h / 2);
-            });
-
-            // Balas del jugador
-            ctx.fillStyle = '#ffeb3b';
-            balas.forEach((b) => {
-                ctx.fillRect(b.x, b.y, b.w, b.h);
-            });
-
-            // Balas del jefe
-            ctx.fillStyle = '#ff5252';
-            balasJefe.forEach((b) => {
-                ctx.beginPath();
-                ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2, 0, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            // OVNI (nave) y Villano (jefe)
-            if (nave) dibujarNave();
-            if (jefe) dibujarJefe();
-
-            // Partículas
-            particulas.forEach((p) => {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, p.vida);
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.tam, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-            });
-
-            // Textos flotantes
-            flotantes.forEach((f) => {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, f.vida);
-                ctx.fillStyle = f.color;
-                ctx.font = 'bold 16px "Segoe UI", sans-serif';
-                ctx.fillText(f.texto, f.x, f.y);
-                ctx.restore();
-            });
+            if (victoria) {
+                titulo.textContent = '👾 ¡JEFE MARCIANO DERROTADO!';
+                detalle.textContent = `Venciste al Emperador Marciano con ${puntaje} puntos y ${vidas} ❤️ restantes.`;
+            } else {
+                titulo.textContent = '💥 NAVE DAÑADA';
+                detalle.textContent = `El Jefe Marciano destruyó tu nave con ${puntaje} puntos. ¡Inténtalo de nuevo!`;
+            }
+            overlay.classList.add('activo');
         }
 
-        function loop() {
-            actualizar();
-            dibujar();
-            requestAnimationFrame(loop);
+        document.getElementById('btnReiniciar').addEventListener('click', () => {
+            distanciaRecorrida = 0;
+            jefe = null;
+            balasJefe = [];
+            invulnerableTimer = 0;
+            estadoJuego = 'jugando';
+            puntaje = 0;
+            vidas = 3;
+            balas = [];
+            asteroides = [];
+            comida = [];
+            nave.x = Math.min(110, canvas.width * 0.18);
+            nave.y = canvas.height / 2 - 20;
+            nave.estela = [];
+            document.getElementById('puntaje').textContent = puntaje;
+            document.getElementById('vidas').textContent = vidas;
+            document.getElementById('barraProgreso').style.width = '0%';
+            document.getElementById('porcentajeMision').textContent = '0%';
+            document.getElementById('jefeHud').classList.remove('activo');
+            document.getElementById('overlayFinal').classList.remove('activo');
+        });
+
+        function dispararJefe() {
+            if (!jefe || jefe.x > canvas.width - 40) return;
+
+            const origenX = jefe.x + 12;
+            const origenY = jefe.y + jefe.h * 0.58;
+            jefe.patronIndex = (jefe.patronIndex + 1) % 3;
+
+            if (jefe.patronIndex === 0 || jefe.patronIndex === 1) {
+                // Disparo dirigido hacia la nave del jugador
+                const angulo = Math.atan2(
+                    (nave.y + nave.h / 2) - origenY,
+                    (nave.x + nave.w / 2) - origenX
+                );
+                const vel = 5.2;
+                balasJefe.push({
+                    x: origenX,
+                    y: origenY,
+                    vx: Math.cos(angulo) * vel,
+                    vy: Math.sin(angulo) * vel,
+                    r: 8,
+                    color: '#4ade80'
+                });
+            } else {
+                // Ráfaga en abanico de 3 proyectiles marcianos
+                const angulos = [-0.28, 0, 0.28];
+                const vel = 4.6;
+                angulos.forEach(a => {
+                    balasJefe.push({
+                        x: origenX,
+                        y: origenY,
+                        vx: Math.cos(Math.PI + a) * vel,
+                        vy: Math.sin(Math.PI + a) * vel,
+                        r: 7,
+                        color: '#c084fc'
+                    });
+                });
+            }
         }
 
-        iniciarPartida();
-        loop();
+        function actualizar() {
+            if (estadoJuego !== 'jugando') return;
+
+            if (invulnerableTimer > 0) invulnerableTimer--;
+
+            // Avance hasta la zona del Jefe Marciano
+            if (!jefe) {
+                distanciaRecorrida += 3.2;
+                const pct = Math.min(100, Math.floor((distanciaRecorrida / META_DISTANCIA) * 100));
+                document.getElementById('barraProgreso').style.width = pct + '%';
+                document.getElementById('porcentajeMision').textContent = pct + '%';
+
+                if (distanciaRecorrida >= META_DISTANCIA) {
+                    crearJefeMarciano();
+                }
+            } else {
+                document.getElementById('barraProgreso').style.width = '100%';
+                document.getElementById('porcentajeMision').textContent = '100%';
+
+                // Entrada y movimiento del Jefe Marciano en el extremo derecho
+                jefe.objetivoX = Math.max(canvas.width * 0.70, canvas.width - jefe.w - 28);
+                if (jefe.x > jefe.objetivoX) {
+                    jefe.x -= 3.2;
+                } else {
+                    jefe.x = jefe.objetivoX;
+                    jefe.y += jefe.velY;
+                    const techo = montañaArriba[0].h + 20;
+    
