@@ -1,158 +1,553 @@
-```
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🗺️ Mapa Galáctico</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: linear-gradient(180deg, #0a0a2e 0%, #1a1a4e 100%);
+            background: radial-gradient(circle at top, #141442 0%, #07071a 75%);
             min-height: 100vh;
-            font-family: Arial, sans-serif;
-            color: white;
-            text-align: center;
-            padding: 40px 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #f4f6ff;
+            padding: 28px 20px 45px;
         }
-        h1 { color: #ffeb3b; margin-bottom: 40px; text-shadow: 0 0 15px #ffeb3b; }
+        .barra-superior {
+            max-width: 1080px;
+            margin: 0 auto 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
         .volver {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            color: #aaa;
+            color: #9fb4ff;
             text-decoration: none;
-            font-size: 16px;
+            font-size: 15px;
+            padding: 8px 14px;
+            border: 1px solid rgba(159, 180, 255, 0.25);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            transition: all 0.2s ease;
+        }
+        .volver:hover {
+            color: #fff;
+            border-color: #ffeb3b;
+            background: rgba(255, 235, 59, 0.08);
+        }
+        h1 {
+            color: #ffeb3b;
+            font-size: clamp(1.4rem, 3vw, 2.1rem);
+            letter-spacing: 2px;
+            text-shadow: 0 0 18px rgba(255, 235, 59, 0.45);
+            text-align: center;
+        }
+        .btn-reset {
+            background: rgba(255, 82, 82, 0.12);
+            color: #ff8a80;
+            border: 1px solid rgba(255, 82, 82, 0.35);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+        .btn-reset:hover {
+            background: rgba(255, 82, 82, 0.24);
+            color: #fff;
+        }
+
+        .contenedor-principal {
+            max-width: 1080px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 310px;
+            gap: 24px;
+            align-items: start;
+        }
+        @media (max-width: 980px) {
+            .contenedor-principal {
+                grid-template-columns: 1fr;
+                justify-items: center;
+            }
+        }
+
+        .galaxia-wrapper {
+            position: relative;
+            width: 700px;
+            max-width: 100%;
+            aspect-ratio: 7 / 5;
+            margin: 0 auto;
         }
         .galaxia {
             position: relative;
-            width: 700px;
-            height: 500px;
-            margin: 0 auto;
-            background: radial-gradient(circle at center, #1a1a4e 0%, #0a0a2e 70%);
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(92, 124, 250, 0.16) 0%, rgba(26, 26, 78, 0.45) 42%, rgba(7, 7, 26, 0.92) 76%);
             border-radius: 50%;
-            border: 3px solid #444;
-            box-shadow: inset 0 0 50px rgba(100,150,255,0.1);
+            border: 2px solid rgba(130, 160, 255, 0.35);
+            box-shadow:
+                inset 0 0 60px rgba(80, 130, 255, 0.14),
+                0 0 40px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
         }
+        /* Anillos orbitales decorativos */
+        .anillo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 1px dashed rgba(150, 180, 255, 0.14);
+            pointer-events: none;
+        }
+        .anillo-1 { width: 36%; height: 36%; }
+        .anillo-2 { width: 64%; height: 64%; }
+        .anillo-3 { width: 88%; height: 88%; }
+
+        .estrellas {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+        .estrella {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: parpadeo var(--dur, 3s) infinite ease-in-out alternate;
+        }
+        @keyframes parpadeo {
+            from { opacity: 0.25; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1.2); }
+        }
+
+        .conexion {
+            position: absolute;
+            background: rgba(140, 165, 220, 0.22);
+            height: 3px;
+            transform-origin: left center;
+            border-radius: 999px;
+            transition: all 0.3s ease;
+        }
+        .conexion.disponible {
+            background: rgba(255, 235, 59, 0.45);
+        }
+        .conexion.completada {
+            background: #4aff4a;
+            box-shadow: 0 0 8px rgba(74, 255, 74, 0.7);
+        }
+
         .nivel {
             position: absolute;
-            width: 90px;
-            height: 90px;
-            background: linear-gradient(145deg, #2a2a5a, #1a1a3a);
-            border: 3px solid #555;
+            width: 84px;
+            height: 84px;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(145deg, #25285c, #141636);
+            border: 2.5px solid #5c6bc0;
             border-radius: 50%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+            z-index: 2;
         }
-        .nivel:hover { transform: scale(1.1); border-color: #ffeb3b; }
+        .nivel:hover, .nivel.seleccionado {
+            transform: translate(-50%, -50%) scale(1.1);
+            border-color: #ffeb3b;
+            box-shadow: 0 0 18px rgba(255, 235, 59, 0.45);
+        }
+        .nivel.disponible:not(.completado) {
+            border-color: #90caf9;
+            box-shadow: 0 0 12px rgba(144, 202, 249, 0.22);
+        }
         .nivel.completado {
-            background: linear-gradient(145deg, #2a5a2a, #1a3a1a);
+            background: linear-gradient(145deg, #1f5c2b, #123318);
             border-color: #4aff4a;
-            box-shadow: 0 0 15px rgba(0,255,0,0.3);
+            box-shadow: 0 0 16px rgba(74, 255, 74, 0.35);
         }
-        .bandera { font-size: 22px; display: none; }
+        .bandera {
+            font-size: 16px;
+            line-height: 1;
+            display: none;
+            margin-bottom: 2px;
+        }
         .nivel.completado .bandera { display: block; }
-        .numero { font-size: 18px; font-weight: bold; }
-        .etiqueta { font-size: 10px; margin-top: 3px; }
-        .conexion {
-            position: absolute;
-            background: #333;
-            height: 3px;
-            transform-origin: left center;
+        .numero { font-size: 17px; font-weight: 700; }
+        .etiqueta {
+            font-size: 10px;
+            margin-top: 2px;
+            color: #dce4ff;
+            max-width: 74px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .conexion.completada { background: #4aff4a; box-shadow: 0 0 5px #4aff4a; }
-        .estrellas {
-            position: absolute; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+
+        /* Panel lateral de información */
+        .panel-info {
+            width: 100%;
+            background: rgba(18, 22, 58, 0.85);
+            border: 1px solid rgba(130, 160, 255, 0.25);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: left;
+            backdrop-filter: blur(6px);
         }
-        .estrella {
-            position: absolute; width: 2px; height: 2px; background: white; border-radius: 50%;
-        }
-        .progreso {
-            margin-top: 30px; font-size: 20px;
+        .panel-info h2 {
+            font-size: 16px;
             color: #ffeb3b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
+        .badge {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .badge-pendiente { background: rgba(144, 202, 249, 0.18); color: #90caf9; }
+        .badge-completada { background: rgba(74, 255, 74, 0.18); color: #7dff7d; }
+        .meta {
+            font-size: 13px;
+            color: #b7c4f0;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .descripcion {
+            font-size: 13.5px;
+            color: #e8ecff;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            min-height: 60px;
+        }
+        .acciones {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .btn-primario {
+            width: 100%;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #ffeb3b;
+            color: #11142c;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .btn-primario:hover { filter: brightness(1.06); transform: translateY(-1px); }
+        .btn-secundario {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #dce4ff;
+            cursor: pointer;
+            font-size: 12.5px;
+        }
+        .btn-secundario:hover { background: rgba(255, 255, 255, 0.12); }
+
+        .progreso-box {
+            max-width: 1080px;
+            margin: 24px auto 0;
+            text-align: center;
+        }
+        .progreso-texto {
+            font-size: 17px;
+            color: #ffeb3b;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .barra-progreso {
+            max-width: 460px;
+            height: 10px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .barra-relleno {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4aff4a, #ffeb3b);
+            transition: width 0.35s ease;
+        }
+        .leyenda {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            font-size: 12.5px;
+            color: #c5d0f5;
+        }
+        .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+        .punto-leyenda { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
     </style>
 </head>
 <body>
-    <a href="index.html" class="volver">← Volver al Hangar</a>
-    <h1>🌌 MAPA DE LA GALAXIA</h1>
-    <div class="galaxia" id="mapa"></div>
-    <div class="progreso" id="progreso">Misiones completadas: 0 / 5</div>
+    <div class="barra-superior">
+        <a href="index.html" class="volver">← Volver al Hangar</a>
+        <h1>🌌 MAPA DE LA GALAXIA</h1>
+        <button class="btn-reset" id="btnReset" title="Borrar progreso guardado">Reiniciar</button>
+    </div>
+
+    <div class="contenedor-principal">
+        <div class="galaxia-wrapper">
+            <div class="galaxia" id="mapa"></div>
+        </div>
+
+        <aside class="panel-info" id="panelInfo">
+            <h2>
+                <span id="infoTitulo">Selecciona un sector</span>
+                <span class="badge badge-pendiente" id="infoEstado">Pendiente</span>
+            </h2>
+            <div class="meta" id="infoMeta">Sector: -- · Dificultad: --</div>
+            <p class="descripcion" id="infoDesc">
+                Haz clic en cualquier nodo del mapa para inspeccionar la misión o entrar directamente.
+            </p>
+            <div class="acciones">
+                <button class="btn-primario" id="btnIrMision">🚀 Iniciar misión</button>
+                <button class="btn-secundario" id="btnToggleCompletada">✓ Marcar como completada</button>
+            </div>
+        </aside>
+    </div>
+
+    <div class="progreso-box">
+        <div class="progreso-texto" id="progreso">Misiones completadas: 0 / 5</div>
+        <div class="barra-progreso">
+            <div class="barra-relleno" id="barraRelleno"></div>
+        </div>
+        <div class="leyenda">
+            <span><i class="punto-leyenda" style="background:#4aff4a;"></i> Completada</span>
+            <span><i class="punto-leyenda" style="background:#90caf9;"></i> Ruta activa</span>
+            <span><i class="punto-leyenda" style="background:#5c6bc0;"></i> Inexplorada</span>
+        </div>
+    </div>
 
     <script>
+        // Coordenadas pensadas sobre un lienzo lógico de 700x500
+        const BASE_W = 700;
+        const BASE_H = 500;
+
         const misiones = [
-            { id: 1, nombre: 'Defensor', x: 120, y: 250, enlace: 'mision1.html' },
-            { id: 2, nombre: 'Lunar', x: 260, y: 120, enlace: 'mision2.html' },
-            { id: 3, nombre: 'Explorar', x: 400, y: 150, enlace: 'explorar.html' },
-            { id: 4, nombre: 'Mapa', x: 550, y: 250, enlace: 'mapa.html' },
-            { id: 5, nombre: 'Rescate', x: 330, y: 400, enlace: 'marvin.html' }
+            {
+                id: 1,
+                nombre: 'Defensor',
+                sector: 'Órbita Alfa',
+                dificultad: 'Baja',
+                x: 120,
+                y: 250,
+                enlace: 'mision1.html',
+                descripcion: 'Defiende el perímetro orbital de los primeros enjambres de asteroides y drones hostiles.'
+            },
+            {
+                id: 2,
+                nombre: 'Lunar',
+                sector: 'Cráter Selene',
+                dificultad: 'Media',
+                x: 260,
+                y: 120,
+                enlace: 'mision2.html',
+                descripcion: 'Aterriza en la superficie lunar y asegura las balizas de comunicación.'
+            },
+            {
+                id: 3,
+                nombre: 'Explorar',
+                sector: 'Nebulosa Vela',
+                dificultad: 'Media',
+                x: 400,
+                y: 150,
+                enlace: 'explorar.html',
+                descripcion: 'Reconoce anomalías espaciales y recolecta datos de sensores en la nebulosa.'
+            },
+            {
+                id: 4,
+                nombre: 'Mapa',
+                sector: 'Cúmulo Centauro',
+                dificultad: 'Alta',
+                x: 550,
+                y: 250,
+                enlace: 'mapa.html',
+                descripcion: 'Triangula coordenadas estelares para abrir rutas seguras hacia el núcleo.'
+            },
+            {
+                id: 5,
+                nombre: 'Rescate',
+                sector: 'Fosa de Marvin',
+                dificultad: 'Alta',
+                x: 330,
+                y: 400,
+                enlace: 'marvin.html',
+                descripcion: 'Localiza y extrae a la tripulación varada en una zona de alta gravedad.'
+            }
         ];
-        const conexiones = [[0,1], [1,2], [2,3], [1,4], [2,4]];
+
+        const conexiones = [[0, 1], [1, 2], [2, 3], [1, 4], [2, 4]];
         let completadas = JSON.parse(localStorage.getItem('misionesCompletadas') || '[]');
+        let misionSeleccionadaId = misiones[0].id;
+
+        function guardarProgreso() {
+            localStorage.setItem('misionesCompletadas', JSON.stringify(completadas));
+        }
+
+        function esMisionDisponible(mision) {
+            if (mision.id === 1 || completadas.includes(mision.id)) return true;
+            return conexiones.some(([idxA, idxB]) => {
+                const a = misiones[idxA];
+                const b = misiones[idxB];
+                return (a.id === mision.id && completadas.includes(b.id)) ||
+                       (b.id === mision.id && completadas.includes(a.id));
+            });
+        }
+
+        function actualizarPanel() {
+            const m = misiones.find(item => item.id === misionSeleccionadaId) || misiones[0];
+            const estaCompletada = completadas.includes(m.id);
+
+            document.getElementById('infoTitulo').textContent = `${m.id}. ${m.nombre}`;
+            document.getElementById('infoMeta').textContent = `Sector: ${m.sector} · Dificultad: ${m.dificultad}`;
+            document.getElementById('infoDesc').textContent = m.descripcion;
+
+            const badge = document.getElementById('infoEstado');
+            badge.textContent = estaCompletada ? 'Completada' : 'Pendiente';
+            badge.className = `badge ${estaCompletada ? 'badge-completada' : 'badge-pendiente'}`;
+
+            const btnToggle = document.getElementById('btnToggleCompletada');
+            btnToggle.textContent = estaCompletada ? '↩ Marcar como pendiente' : '✓ Marcar como completada';
+
+            document.getElementById('btnIrMision').onclick = () => {
+                window.location.href = m.enlace;
+            };
+            btnToggle.onclick = () => {
+                if (estaCompletada) {
+                    completadas = completadas.filter(id => id !== m.id);
+                } else {
+                    completadas.push(m.id);
+                }
+                guardarProgreso();
+                dibujarMapa();
+            };
+        }
 
         function dibujarMapa() {
             const mapa = document.getElementById('mapa');
+            const rect = mapa.getBoundingClientRect();
+            const escalaX = (rect.width || BASE_W) / BASE_W;
+            const escalaY = (rect.height || BASE_H) / BASE_H;
+
             mapa.innerHTML = '';
+
+            // Anillos orbitales
+            ['anillo-1', 'anillo-2', 'anillo-3'].forEach(clase => {
+                const anillo = document.createElement('div');
+                anillo.className = `anillo ${clase}`;
+                mapa.appendChild(anillo);
+            });
 
             // Estrellas de fondo
             const contenedorEstrellas = document.createElement('div');
             contenedorEstrellas.className = 'estrellas';
-            for(let i = 0; i < 150; i++) {
+            for (let i = 0; i < 140; i++) {
                 const estrella = document.createElement('div');
                 estrella.className = 'estrella';
-                estrella.style.left = Math.random() * 100 + '%';
-                estrella.style.top = Math.random() * 100 + '%';
+                const tam = (Math.random() * 2 + 1).toFixed(1);
+                estrella.style.width = tam + 'px';
+                estrella.style.height = tam + 'px';
+                estrella.style.left = (Math.random() * 100) + '%';
+                estrella.style.top = (Math.random() * 100) + '%';
+                estrella.style.setProperty('--dur', (2 + Math.random() * 4).toFixed(1) + 's');
                 contenedorEstrellas.appendChild(estrella);
             }
             mapa.appendChild(contenedorEstrellas);
 
-            // Dibujar conexiones
-            conexiones.forEach(par => {
-                const a = misiones[par[0]];
-                const b = misiones[par[1]];
+            // Conexiones escaladas al tamaño actual del mapa
+            conexiones.forEach(([idxA, idxB]) => {
+                const a = misiones[idxA];
+                const b = misiones[idxB];
+                const ax = a.x * escalaX;
+                const ay = a.y * escalaY;
+                const bx = b.x * escalaX;
+                const by = b.y * escalaY;
+
                 const linea = document.createElement('div');
                 linea.className = 'conexion';
-                if(completadas.includes(a.id) && completadas.includes(b.id)) {
+                if (completadas.includes(a.id) && completadas.includes(b.id)) {
                     linea.classList.add('completada');
+                } else if (completadas.includes(a.id) || completadas.includes(b.id)) {
+                    linea.classList.add('disponible');
                 }
-                const dx = b.x - a.x;
-                const dy = b.y - a.y;
-                const largo = Math.sqrt(dx*dx + dy*dy);
+
+                const dx = bx - ax;
+                const dy = by - ay;
+                const largo = Math.hypot(dx, dy);
                 const angulo = Math.atan2(dy, dx) * 180 / Math.PI;
-                linea.style.left = (a.x + 45) + 'px';
-                linea.style.top = (a.y + 45) + 'px';
+
+                linea.style.left = ax + 'px';
+                linea.style.top = ay + 'px';
                 linea.style.width = largo + 'px';
                 linea.style.transform = `rotate(${angulo}deg)`;
                 mapa.appendChild(linea);
             });
 
-            // Dibujar misiones
+            // Nodos de misión
             misiones.forEach(m => {
                 const punto = document.createElement('div');
                 punto.className = 'nivel';
-                if(completadas.includes(m.id)) punto.classList.add('completado');
-                punto.style.left = m.x + 'px';
-                punto.style.top = m.y + 'px';
+                if (completadas.includes(m.id)) punto.classList.add('completado');
+                if (esMisionDisponible(m)) punto.classList.add('disponible');
+                if (m.id === misionSeleccionadaId) punto.classList.add('seleccionado');
+
+                punto.style.left = (m.x * escalaX) + 'px';
+                punto.style.top = (m.y * escalaY) + 'px';
+                punto.title = `${m.nombre} (${m.sector})`;
+
                 punto.innerHTML = `
                     <span class="bandera">🚩</span>
                     <span class="numero">${m.id}</span>
                     <span class="etiqueta">${m.nombre}</span>
                 `;
+
                 punto.onclick = () => {
+                    misionSeleccionadaId = m.id;
+                    dibujarMapa();
+                };
+                punto.ondblclick = () => {
                     window.location.href = m.enlace;
                 };
+
                 mapa.appendChild(punto);
             });
 
-            // Actualizar contador
-            document.getElementById('progreso').textContent = 
-                'Misiones completadas: ' + completadas.length + ' / 5';
+            // Progreso
+            const total = misiones.length;
+            const hechas = completadas.length;
+            const porcentaje = Math.round((hechas / total) * 100);
+            document.getElementById('progreso').textContent =
+                `Misiones completadas: ${hechas} / ${total} (${porcentaje}%)`;
+            document.getElementById('barraRelleno').style.width = porcentaje + '%';
+
+            actualizarPanel();
         }
 
+        document.getElementById('btnReset').onclick = () => {
+            completadas = [];
+            guardarProgreso();
+            dibujarMapa();
+        };
+
+        window.addEventListener('resize', dibujarMapa);
         dibujarMapa();
     </script>
 </body>
 </html>
-```
