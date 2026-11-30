@@ -1,99 +1,180 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🛸 Misión 1 — Defensor Espacial</title>
+    <title>🛸 Explorar — Galaxia OVNI</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { 
-            width: 100%; height: 100%; 
-            background: #000; 
-            overflow: hidden; 
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #050510;
+            overflow: hidden;
             font-family: Arial, sans-serif;
+            touch-action: none;
         }
-        
-        canvas { display: block; background: #000; }
-        
-        /* ✅ Panel de información — más visible */
-        .ui { 
-            position: absolute; top: 10px; left: 10px; 
-            color: white; z-index: 15; 
-            font-size: 16px; line-height: 1.6;
-            background: rgba(0,0,0,0.8); 
-            padding: 12px 15px; 
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            z-index: 15;
+            font-size: 16px;
+            line-height: 1.5;
+            background: rgba(8, 12, 30, 0.82);
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(110, 170, 255, 0.45);
+            backdrop-filter: blur(4px);
+        }
+
+        .corazon {
+            color: #ff4d6d;
+            font-size: 20px;
+        }
+
+        .puntos {
+            color: #ffd166;
+            margin-left: 8px;
+            font-weight: bold;
+        }
+
+        .mejorada {
+            color: #00f5a0;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .volver {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: #cde4ff;
+            text-decoration: none;
+            font-size: 14px;
+            z-index: 15;
+            background: rgba(25, 50, 120, 0.85);
+            padding: 8px 12px;
             border-radius: 8px;
-            border: 1px solid #3366aa;
+            border: 1px solid rgba(120, 180, 255, 0.5);
         }
-        .corazon { color: #ff4444; font-size: 22px; }
-        .puntos { color: #ffeb3b; margin-left: 10px; font-weight: bold; }
-        .mejorada { color: #00ff88; font-size: 13px; margin-top: 5px; }
-        
-        /* ✅ Botón volver — más claro */
-        .volver { 
-            position: absolute; top: 10px; right: 10px; 
-            color: #99ccff; text-decoration: none; 
-            font-size: 15px; z-index: 15;
-            background: rgba(20,40,100,0.8); 
-            padding: 8px 12px; 
-            border-radius: 6px;
-            border: 1px solid #4477cc;
+
+        .volver:active {
+            background: rgba(50, 95, 200, 0.9);
         }
-        .volver:active { background: rgba(40,80,150,0.8); }
-        
-        /* ✅ CONTROLES TÁCTILES — BIEN VISIBLES Y ABAJO */
+
+        /* Controles táctiles para celular */
         .controles {
-            position: absolute; bottom: 30px; left: 0; right: 0;
-            display: flex; justify-content: center; z-index: 20;
+            position: absolute;
+            bottom: 22px;
+            left: 0;
+            right: 0;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 20;
+            pointer-events: none;
         }
+
         .flechas {
-            display: grid; 
-            grid-template-columns: repeat(3, 65px); 
-            grid-template-rows: repeat(2, 65px);
-            gap: 5px;
+            display: grid;
+            grid-template-columns: repeat(3, 62px);
+            grid-template-rows: repeat(2, 62px);
+            gap: 6px;
+            pointer-events: auto;
         }
+
         .btn {
-            width: 65px; height: 65px; 
-            border-radius: 50%; border: none;
-            background: rgba(60,140,255,0.4); 
-            border: 3px solid rgba(120,180,255,0.6);
-            color: #fff; font-size: 26px; 
-            touch-action: manipulation;
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            background: rgba(55, 130, 255, 0.35);
+            border: 2px solid rgba(130, 195, 255, 0.7);
+            color: #fff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             cursor: pointer;
+            touch-action: none;
         }
-        .btn:active { 
-            background: rgba(80,180,255,0.6);
-            border-color: rgba(150,200,255,0.8);
+
+        .btn:active, .btn.activo {
+            background: rgba(90, 175, 255, 0.75);
+            transform: scale(0.95);
+        }
+
+        .accion {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-disparo {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: rgba(0, 245, 160, 0.28);
+            border: 2px solid rgba(0, 245, 160, 0.8);
+            color: #ffffff;
+            font-size: 28px;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .btn-disparo:active, .btn-disparo.activo {
+            background: rgba(0, 245, 160, 0.65);
+            transform: scale(0.95);
         }
     </style>
 </head>
 <body>
     <a href="index.html" class="volver">← Volver</a>
-    
+
     <div class="ui">
         <span class="corazon" id="vidas">❤️❤️❤️</span>
         <span class="puntos">Puntos: <span id="puntaje">0</span></span>
-        <div class="mejorada" id="estado-nave">Nave: Estándar</div>
+        <div class="mejorada" id="estado-nave">🛸 OVNI: Estándar</div>
     </div>
-    
+
     <canvas id="juego"></canvas>
 
-    <!-- ✅ BOTONES TÁCTILES — SIEMPRE VISIBLES -->
     <div class="controles">
         <div class="flechas">
             <div></div>
-            <button class="btn" id="btnArr">⬆️</button>
+            <button class="btn" id="btnArr" aria-label="Arriba">⬆️</button>
             <div></div>
-            <button class="btn" id="btnIzq">⬅️</button>
-            <button class="btn" id="btnAba">⬇️</button>
-            <button class="btn" id="btnDer">➡️</button>
+            <button class="btn" id="btnIzq" aria-label="Izquierda">⬅️</button>
+            <button class="btn" id="btnAba" aria-label="Abajo">⬇️</button>
+            <button class="btn" id="btnDer" aria-label="Derecha">➡️</button>
+        </div>
+
+        <div class="accion">
+            <button class="btn-disparo" id="btnDisp" aria-label="Disparar">🚀</button>
         </div>
     </div>
 
     <script>
         const canvas = document.getElementById('juego');
         const ctx = canvas.getContext('2d');
-        
+
         function ajustarCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -101,114 +182,220 @@
         ajustarCanvas();
         window.addEventListener('resize', ajustarCanvas);
 
-        let nave = { x: canvas.width/2 - 30, y: canvas.height - 130, w: 60, h: 40, vel: 6 };
-        let balas = [], rocas = [], comida = [];
-        let puntaje = 0, vidas = 3, naveMejorada = false;
-        let teclas = {}, ultimoDisparo = 0, estrellas = [];
+        const nave = {
+            x: canvas.width / 2 - 36,
+            y: canvas.height - 170,
+            w: 72,
+            h: 44,
+            vel: 6.5
+        };
+
+        let balas = [];
+        let rocas = [];
+        let comida = [];
+        let estrellas = [];
+        let nebulosas = [];
+        let estrellasFugaces = [];
+
+        let puntaje = 0;
+        let vidas = 3;
+        let naveMejorada = false;
+        let teclas = {};
+        let ultimoDisparo = 0;
+        let tiempoAnimacion = 0;
 
         const frutas = ['🍎', '🍊', '🍇', '🍓', '🥕', '🌽', '🍌'];
+        const coloresEstrellas = ['#ffffff', '#bde0fe', '#ffd6a5', '#cdb4db', '#a0c4ff'];
 
-        for(let i = 0; i < 200; i++) {
-            estrellas.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                tam: Math.random() * 1.8 + 0.3,
-                brillo: Math.random()
-            });
-        }
+        function crearEscenarioGalaxia() {
+            estrellas = [];
+            nebulosas = [];
 
-        // ✅ CONEXIÓN DE BOTONES TÁCTILES
-        function presionar(tecla) { teclas[tecla] = true; }
-        function soltar(tecla) { teclas[tecla] = false; }
-        
-        // Arriba
-        document.getElementById('btnArr').addEventListener('touchstart', e => { 
-            e.preventDefault(); presionar('ArrowUp'); 
-        });
-        document.getElementById('btnArr').addEventListener('touchend', () => soltar('ArrowUp'));
-        // Abajo
-        document.getElementById('btnAba').addEventListener('touchstart', e => { 
-            e.preventDefault(); presionar('ArrowDown'); 
-        });
-        document.getElementById('btnAba').addEventListener('touchend', () => soltar('ArrowDown'));
-        // Izquierda
-        document.getElementById('btnIzq').addEventListener('touchstart', e => { 
-            e.preventDefault(); presionar('ArrowLeft'); 
-        });
-        document.getElementById('btnIzq').addEventListener('touchend', () => soltar('ArrowLeft'));
-        // Derecha
-        document.getElementById('btnDer').addEventListener('touchstart', e => { 
-            e.preventDefault(); presionar('ArrowRight'); 
-        });
-        document.getElementById('btnDer').addEventListener('touchend', () => soltar('ArrowRight'));
-        
-        // También funcionan con ratón
-        document.getElementById('btnArr').addEventListener('mousedown', () => presionar('ArrowUp'));
-        document.getElementById('btnArr').addEventListener('mouseup', () => soltar('ArrowUp'));
-        document.getElementById('btnAba').addEventListener('mousedown', () => presionar('ArrowDown'));
-        document.getElementById('btnAba').addEventListener('mouseup', () => soltar('ArrowDown'));
-        document.getElementById('btnIzq').addEventListener('mousedown', () => presionar('ArrowLeft'));
-        document.getElementById('btnIzq').addEventListener('mouseup', () => soltar('ArrowLeft'));
-        document.getElementById('btnDer').addEventListener('mousedown', () => presionar('ArrowRight'));
-        document.getElementById('btnDer').addEventListener('mouseup', () => soltar('ArrowRight'));
-
-        // Teclado
-        document.addEventListener('keydown', e => teclas[e.key] = true);
-        document.addEventListener('keyup', e => teclas[e.key] = false);
-
-        if(localStorage.getItem('naveMejorada') === 'si') {
-            naveMejorada = true;
-            nave.vel = 9;
-            document.getElementById('estado-nave').textContent = 'Nave: ⚡MEJORADA⚡';
-        }
-
-        function disparar() {
-            balas.push({ x: nave.x + nave.w/2 - 3, y: nave.y, w: 6, h: 15 });
-            if(naveMejorada) {
-                balas.push({ x: nave.x + 10, y: nave.y + 10, w: 4, h: 12 });
-                balas.push({ x: nave.x + nave.w - 14, y: nave.y + 10, w: 4, h: 12 });
-            }
-            ultimoDisparo = Date.now();
-        }
-
-        function actualizar() {
-            if(teclas['ArrowLeft'] && nave.x > 0) nave.x -= nave.vel;
-            if(teclas['ArrowRight'] && nave.x < canvas.width - nave.w) nave.x += nave.vel;
-            if(teclas['ArrowUp'] && nave.y > canvas.height/2) nave.y -= nave.vel;
-            if(teclas['ArrowDown'] && nave.y < canvas.height - nave.h - 90) nave.y += nave.vel;
-
-            if(Date.now() - ultimoDisparo > (naveMejorada ? 250 : 400)) {
-                disparar();
-            }
-
-            balas = balas.filter(b => {
-                b.y -= 8;
-                return b.y > -20;
-            });
-
-            if(Math.random() < 0.025) {
-                rocas.push({
-                    x: Math.random() * (canvas.width - 70),
-                    y: -50,
-                    w: 40 + Math.random() * 25,
-                    h: 30 + Math.random() * 20,
-                    vel: 1.5 + Math.random() * 2
+            for (let i = 0; i < 220; i++) {
+                estrellas.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    tam: Math.random() * 2 + 0.4,
+                    vel: Math.random() * 0.6 + 0.15,
+                    brillo: Math.random(),
+                    color: coloresEstrellas[Math.floor(Math.random() * coloresEstrellas.length)]
                 });
             }
 
-            if(Math.random() < 0.005) {
+            const tonosNebulosa = [
+                'rgba(106, 13, 173, 0.18)',
+                'rgba(16, 112, 202, 0.16)',
+                'rgba(214, 40, 114, 0.13)',
+                'rgba(0, 180, 160, 0.12)'
+            ];
+
+            for (let i = 0; i < 5; i++) {
+                nebulosas.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radio: Math.max(canvas.width, canvas.height) * (0.28 + Math.random() * 0.25),
+                    color: tonosNebulosa[i % tonosNebulosa.length]
+                });
+            }
+        }
+        crearEscenarioGalaxia();
+
+        // Conexión robusta de botones táctiles y de ratón
+        function activarControl(botonId, clave) {
+            const btn = document.getElementById(botonId);
+
+            const iniciar = (e) => {
+                e.preventDefault();
+                teclas[clave] = true;
+                btn.classList.add('activo');
+            };
+
+            const detener = (e) => {
+                if (e) e.preventDefault();
+                teclas[clave] = false;
+                btn.classList.remove('activo');
+            };
+
+            btn.addEventListener('touchstart', iniciar, { passive: false });
+            btn.addEventListener('touchend', detener, { passive: false });
+            btn.addEventListener('touchcancel', detener, { passive: false });
+            btn.addEventListener('mousedown', iniciar);
+            btn.addEventListener('mouseup', detener);
+            btn.addEventListener('mouseleave', detener);
+        }
+
+        activarControl('btnArr', 'ArrowUp');
+        activarControl('btnAba', 'ArrowDown');
+        activarControl('btnIzq', 'ArrowLeft');
+        activarControl('btnDer', 'ArrowRight');
+        activarControl('btnDisp', 'Disparo');
+
+        document.addEventListener('keydown', (e) => {
+            teclas[e.key] = true;
+            if (e.code === 'Space') teclas['Disparo'] = true;
+        });
+
+        document.addEventListener('keyup', (e) => {
+            teclas[e.key] = false;
+            if (e.code === 'Space') teclas['Disparo'] = false;
+        });
+
+        if (localStorage.getItem('naveMejorada') === 'si') {
+            naveMejorada = true;
+            nave.vel = 9;
+            document.getElementById('estado-nave').textContent = '🛸 OVNI: ⚡MEJORADO⚡';
+        }
+
+        function disparar() {
+            const ahora = Date.now();
+            const cooldown = naveMejorada ? 220 : 380;
+            if (ahora - ultimoDisparo < cooldown) return;
+
+            balas.push({
+                x: nave.x + nave.w / 2 - 3,
+                y: nave.y - 6,
+                w: 6,
+                h: 16
+            });
+
+            if (naveMejorada) {
+                balas.push({ x: nave.x + 12, y: nave.y + 8, w: 4, h: 13 });
+                balas.push({ x: nave.x + nave.w - 16, y: nave.y + 8, w: 4, h: 13 });
+            }
+
+            ultimoDisparo = ahora;
+        }
+
+        function verificarMejora() {
+            if (puntaje >= 100 && !naveMejorada) {
+                naveMejorada = true;
+                nave.vel = 9;
+                localStorage.setItem('naveMejorada', 'si');
+                document.getElementById('estado-nave').textContent = '🛸 OVNI: ⚡MEJORADO⚡';
+            }
+        }
+
+        function actualizarVidas() {
+            let html = '';
+            for (let i = 0; i < vidas; i++) html += '❤️';
+            document.getElementById('vidas').textContent = html || '💔';
+        }
+
+        function actualizar() {
+            tiempoAnimacion += 0.08;
+
+            const limiteInferior = canvas.height - nave.h - 105;
+            if (teclas['ArrowLeft'] && nave.x > 6) nave.x -= nave.vel;
+            if (teclas['ArrowRight'] && nave.x < canvas.width - nave.w - 6) nave.x += nave.vel;
+            if (teclas['ArrowUp'] && nave.y > canvas.height * 0.42) nave.y -= nave.vel;
+            if (teclas['ArrowDown'] && nave.y < limiteInferior) nave.y += nave.vel;
+
+            // Disparo automático suave + disparo extra con botón 🚀 o Barra Espaciadora
+            if (teclas['Disparo'] || Date.now() - ultimoDisparo > (naveMejorada ? 260 : 450)) {
+                disparar();
+            }
+
+            // Movimiento de estrellas de galaxia
+            estrellas.forEach((s) => {
+                s.y += s.vel;
+                if (s.y > canvas.height) {
+                    s.y = -4;
+                    s.x = Math.random() * canvas.width;
+                }
+                s.brillo += (Math.random() - 0.5) * 0.04;
+                s.brillo = Math.max(0.15, Math.min(1, s.brillo));
+            });
+
+            // Estrellas fugaces ocasionales
+            if (Math.random() < 0.004 && estrellasFugaces.length < 2) {
+                estrellasFugaces.push({
+                    x: Math.random() * canvas.width * 0.8,
+                    y: Math.random() * canvas.height * 0.35,
+                    vx: 6 + Math.random() * 4,
+                    vy: 3 + Math.random() * 2,
+                    vida: 28
+                });
+            }
+
+            estrellasFugaces = estrellasFugaces.filter((ef) => {
+                ef.x += ef.vx;
+                ef.y += ef.vy;
+                ef.vida--;
+                return ef.vida > 0;
+            });
+
+            balas = balas.filter((b) => {
+                b.y -= 9;
+                return b.y > -25;
+            });
+
+            if (Math.random() < 0.025) {
+                rocas.push({
+                    x: Math.random() * Math.max(20, canvas.width - 70),
+                    y: -50,
+                    w: 40 + Math.random() * 24,
+                    h: 32 + Math.random() * 18,
+                    vel: 1.6 + Math.random() * 2
+                });
+            }
+
+            if (Math.random() < 0.006) {
                 comida.push({
-                    x: Math.random() * (canvas.width - 40),
+                    x: Math.random() * Math.max(20, canvas.width - 40),
                     y: -30,
                     tipo: frutas[Math.floor(Math.random() * frutas.length)],
                     vel: 2
                 });
             }
 
-            rocas = rocas.filter(r => {
+            rocas = rocas.filter((r) => {
                 r.y += r.vel;
-                if(r.x < nave.x + nave.w && r.x + r.w > nave.x &&
-                   r.y < nave.y + nave.h && r.y + r.h > nave.y) {
+                if (
+                    r.x < nave.x + nave.w - 6 &&
+                    r.x + r.w > nave.x + 6 &&
+                    r.y < nave.y + nave.h - 4 &&
+                    r.y + r.h > nave.y + 6
+                ) {
                     vidas--;
                     actualizarVidas();
                     return false;
@@ -216,100 +403,186 @@
                 return r.y < canvas.height + 50;
             });
 
-            comida = comida.filter(c => {
+            comida = comida.filter((c) => {
                 c.y += c.vel;
-                if(c.x < nave.x + nave.w && c.x + 25 > nave.x &&
-                   c.y < nave.y + nave.h && c.y + 25 > nave.y) {
+                if (
+                    c.x < nave.x + nave.w &&
+                    c.x + 26 > nave.x &&
+                    c.y < nave.y + nave.h &&
+                    c.y + 26 > nave.y
+                ) {
                     puntaje += 5;
                     document.getElementById('puntaje').textContent = puntaje;
-                    if(puntaje >= 100 && !naveMejorada) {
-                        naveMejorada = true;
-                        nave.vel = 9;
-                        localStorage.setItem('naveMejorada', 'si');
-                        document.getElementById('estado-nave').textContent = 'Nave: ⚡MEJORADA⚡';
-                    }
+                    verificarMejora();
                     return false;
                 }
                 return c.y < canvas.height + 50;
             });
 
-            balas.forEach((b, bi) => {
-                rocas.forEach((r, ri) => {
-                    if(b.x < r.x + r.w && b.x + b.w > r.x &&
-                       b.y < r.y + r.h && b.y + b.h > r.y) {
+            // Colisión balas vs rocas (recorrido inverso para evitar saltos de índice)
+            for (let bi = balas.length - 1; bi >= 0; bi--) {
+                const b = balas[bi];
+                for (let ri = rocas.length - 1; ri >= 0; ri--) {
+                    const r = rocas[ri];
+                    if (
+                        b.x < r.x + r.w &&
+                        b.x + b.w > r.x &&
+                        b.y < r.y + r.h &&
+                        b.y + b.h > r.y
+                    ) {
                         balas.splice(bi, 1);
                         rocas.splice(ri, 1);
                         puntaje += 10;
                         document.getElementById('puntaje').textContent = puntaje;
-                        if(puntaje >= 100 && !naveMejorada) {
-                            naveMejorada = true;
-                            nave.vel = 9;
-                            localStorage.setItem('naveMejorada', 'si');
-                            document.getElementById('estado-nave').textContent = 'Nave: ⚡MEJORADA⚡';
-                        }
+                        verificarMejora();
+                        break;
                     }
-                });
-            });
+                }
+            }
 
-            if(vidas <= 0) {
+            if (vidas <= 0) {
                 alert('💥 ¡JUEGO TERMINADO! Puntos: ' + puntaje);
                 vidas = 3;
                 puntaje = 0;
                 rocas = [];
                 comida = [];
                 balas = [];
-                nave.x = canvas.width/2 - 30;
-                nave.y = canvas.height - 130;
+                nave.x = canvas.width / 2 - nave.w / 2;
+                nave.y = canvas.height - 170;
                 document.getElementById('puntaje').textContent = '0';
                 actualizarVidas();
             }
         }
 
-        function actualizarVidas() {
-            let html = '';
-            for(let i = 0; i < vidas; i++) html += '❤️';
-            document.getElementById('vidas').textContent = html || '💔';
-        }
-
-        function dibujar() {
-            ctx.fillStyle = '#000';
+        function dibujarGalaxia() {
+            const gradFondo = ctx.createRadialGradient(
+                canvas.width * 0.5,
+                canvas.height * 0.35,
+                20,
+                canvas.width * 0.5,
+                canvas.height * 0.5,
+                Math.max(canvas.width, canvas.height) * 0.85
+            );
+            gradFondo.addColorStop(0, '#140b2e');
+            gradFondo.addColorStop(0.55, '#09091c');
+            gradFondo.addColorStop(1, '#03030a');
+            ctx.fillStyle = gradFondo;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            estrellas.forEach(s => {
-                ctx.fillStyle = `rgba(255,255,255,${0.2 + s.brillo * 0.8})`;
+            // Nebulosas
+            nebulosas.forEach((n) => {
+                const gradNeb = ctx.createRadialGradient(n.x, n.y, 10, n.x, n.y, n.radio);
+                gradNeb.addColorStop(0, n.color);
+                gradNeb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = gradNeb;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.radio, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Estrellas
+            estrellas.forEach((s) => {
+                ctx.save();
+                ctx.globalAlpha = s.brillo;
+                ctx.fillStyle = s.color;
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.tam, 0, Math.PI * 2);
                 ctx.fill();
-                s.brillo += (Math.random() - 0.5) * 0.02;
-                s.brillo = Math.max(0.1, Math.min(1, s.brillo));
+                ctx.restore();
             });
 
-            rocas.forEach(r => {
-                ctx.fillStyle = '#666';
+            // Estrellas fugaces
+            estrellasFugaces.forEach((ef) => {
+                ctx.strokeStyle = 'rgba(200, 240, 255, 0.85)';
+                ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.ellipse(r.x + r.w/2, r.y + r.h/2, r.w/2, r.h/2, 0, 0, Math.PI * 2);
+                ctx.moveTo(ef.x, ef.y);
+                ctx.lineTo(ef.x - ef.vx * 3, ef.y - ef.vy * 3);
+                ctx.stroke();
+            });
+        }
+
+        function dibujarOVNI() {
+            const cx = nave.x + nave.w / 2;
+            const cy = nave.y + nave.h / 2;
+
+            // Suave resplandor inferior del OVNI
+            const hazGrad = ctx.createLinearGradient(cx, cy + 8, cx, cy + 36);
+            hazGrad.addColorStop(0, naveMejorada ? 'rgba(0, 245, 160, 0.35)' : 'rgba(120, 220, 255, 0.25)');
+            hazGrad.addColorStop(1, 'rgba(0, 245, 160, 0)');
+            ctx.fillStyle = hazGrad;
+            ctx.beginPath();
+            ctx.moveTo(cx - 14, cy + 8);
+            ctx.lineTo(cx + 14, cy + 8);
+            ctx.lineTo(cx + 26, cy + 36);
+            ctx.lineTo(cx - 26, cy + 36);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cúpula superior de cristal
+            ctx.fillStyle = naveMejorada ? 'rgba(120, 255, 210, 0.78)' : 'rgba(145, 230, 255, 0.72)';
+            ctx.beginPath();
+            ctx.arc(cx, cy - 4, 17, Math.PI, 0);
+            ctx.fill();
+
+            // Reflejo en la cúpula
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy - 4, 12, Math.PI * 1.15, Math.PI * 1.55);
+            ctx.stroke();
+
+            // Platillo / disco metálico principal
+            ctx.fillStyle = naveMejorada ? '#00d98b' : '#b8c4d4';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 4, nave.w / 2, 13, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = naveMejorada ? '#80ffdb' : '#e2e8f0';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Luces parpadeantes alrededor del platillo
+            const lucesX = [-22, -11, 0, 11, 22];
+            const coloresLuces = ['#ffbe0b', '#ff006e', '#3a86ff', '#00f5d4', '#fb5607'];
+            lucesX.forEach((offsetX, idx) => {
+                const encendida = Math.floor(tiempoAnimacion + idx) % 2 === 0;
+                ctx.fillStyle = encendida ? coloresLuces[idx % coloresLuces.length] : '#3a3f54';
+                ctx.beginPath();
+                ctx.arc(cx + offsetX, cy + 5, 3.3, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.fillStyle = '#888';
+            });
+        }
+
+        function dibujar() {
+            dibujarGalaxia();
+
+            // Rocas espaciales
+            rocas.forEach((r) => {
+                ctx.fillStyle = '#6c757d';
+                ctx.beginPath();
+                ctx.ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#adb5bd';
                 ctx.beginPath();
                 ctx.arc(r.x + r.w * 0.3, r.y + r.h * 0.4, 5, 0, Math.PI * 2);
                 ctx.arc(r.x + r.w * 0.7, r.y + r.h * 0.6, 4, 0, Math.PI * 2);
                 ctx.fill();
             });
 
+            // Frutas / suministros
             ctx.font = '24px Arial';
-            comida.forEach(c => ctx.fillText(c.tipo, c.x, c.y + 22));
+            comida.forEach((c) => ctx.fillText(c.tipo, c.x, c.y + 22));
 
-            ctx.fillStyle = naveMejorada ? '#00ff88' : '#c0c0c0';
-            ctx.beginPath();
-            ctx.ellipse(nave.x + 30, nave.y + 20, 30, 15, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ffff00';
-            ctx.fillRect(nave.x + 12, nave.y + 24, 6, 6);
-            ctx.fillRect(nave.x + 27, nave.y + 28, 6, 6);
-            ctx.fillRect(nave.x + 42, nave.y + 24, 6, 6);
+            // OVNI
+            dibujarOVNI();
 
-            ctx.fillStyle = naveMejorada ? '#00ff88' : '#ffeb3b';
-            balas.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
+            // Disparos láser
+            ctx.fillStyle = naveMejorada ? '#00f5a0' : '#ffe66d';
+            balas.forEach((b) => {
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+            });
         }
 
         function loop() {
@@ -317,6 +590,7 @@
             dibujar();
             requestAnimationFrame(loop);
         }
+
         loop();
     </script>
 </body>
