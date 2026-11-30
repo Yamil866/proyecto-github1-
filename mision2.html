@@ -1,14 +1,64 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>🌙 Misión 2 — Invasión Lunar</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #000; overflow: hidden; font-family: Arial; }
-        canvas { display: block; background: #000; }
-        .ui { position: absolute; top: 10px; left: 15px; color: white; z-index: 10; font-size: 18px; }
-        .volver { position: absolute; top: 10px; right: 15px; color: #aaa; text-decoration: none; font-size: 16px; z-index: 20; }
-        
+        body {
+            background: #040611;
+            overflow: hidden;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            touch-action: none;
+        }
+        canvas { display: block; }
+
+        .ui {
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            color: #f4f7ff;
+            z-index: 10;
+            font-size: 17px;
+            font-weight: bold;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .progreso-wrap {
+            width: 130px;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(150, 210, 255, 0.5);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progreso-barra {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #4ade80);
+            transition: width 0.12s linear;
+        }
+
+        .volver {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 16px;
+            z-index: 20;
+            background: rgba(15, 23, 42, 0.7);
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
         /* Controles táctiles para celular */
         .controles {
             position: absolute;
@@ -16,47 +66,104 @@
             left: 20px;
             z-index: 15;
             display: grid;
-            grid-template-columns: repeat(3, 70px);
+            grid-template-columns: repeat(3, 68px);
             gap: 8px;
         }
         .boton-control {
-            width: 70px;
-            height: 70px;
+            width: 68px;
+            height: 68px;
             border-radius: 50%;
-            background: rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.22);
             color: white;
             font-size: 24px;
-            border: 2px solid #fff;
+            border: 2px solid rgba(255,255,255,0.75);
             touch-action: manipulation;
             user-select: none;
+            backdrop-filter: blur(4px);
         }
         .boton-control:active {
-            background: rgba(255,255,255,0.5);
+            background: rgba(255,255,255,0.48);
         }
         .boton-disparo {
             position: absolute;
             bottom: 30px;
-            right: 30px;
-            width: 90px;
-            height: 90px;
+            right: 28px;
+            width: 88px;
+            height: 88px;
             border-radius: 50%;
-            background: rgba(255, 235, 59, 0.6);
-            color: #000;
-            font-size: 22px;
+            background: rgba(255, 235, 59, 0.72);
+            color: #090d16;
+            font-size: 24px;
             font-weight: bold;
-            border: 3px solid #ffeb3b;
+            border: 3px solid #fff59d;
             z-index: 15;
             touch-action: manipulation;
             user-select: none;
+            box-shadow: 0 0 18px rgba(255, 235, 59, 0.45);
         }
         .boton-disparo:active {
-            background: rgba(255, 235, 59, 0.9);
+            background: rgba(255, 235, 59, 0.96);
+        }
+
+        /* Pantalla final / Game Over */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 18, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 30;
+            padding: 20px;
+        }
+        .overlay.activo {
+            display: flex;
+        }
+        .modal {
+            background: linear-gradient(160deg, #111c33, #0b1120);
+            border: 2px solid rgba(125, 211, 252, 0.55);
+            border-radius: 20px;
+            padding: 32px 26px;
+            text-align: center;
+            color: #fff;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+        }
+        .modal h1 {
+            font-size: 30px;
+            margin-bottom: 12px;
+            color: #7dd3fc;
+        }
+        .modal p {
+            font-size: 18px;
+            margin-bottom: 22px;
+            color: #e2e8f0;
+        }
+        .btn-reiniciar {
+            background: linear-gradient(90deg, #38bdf8, #22c55e);
+            color: #04101f;
+            border: none;
+            padding: 12px 24px;
+            font-size: 17px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
         }
     </style>
 </head>
 <body>
     <a href="index.html" class="volver">← Volver</a>
-    <div class="ui">Puntos: <span id="puntaje">0</span> &nbsp; ❤️ <span id="vidas">3</span></div>
+
+    <div class="ui">
+        <span>Puntos: <span id="puntaje">0</span></span>
+        <span>❤️ <span id="vidas">3</span></span>
+        <div class="progreso-wrap" title="Progreso hacia la Base Lunar">
+            <div class="progreso-barra" id="barraProgreso"></div>
+        </div>
+        <span id="porcentajeMision">0%</span>
+    </div>
+
     <canvas id="juego"></canvas>
 
     <!-- 🟦 CONTROLES TÁCTILES -->
@@ -70,171 +177,391 @@
     </div>
     <button class="boton-disparo" id="btnDisparo">🔫</button>
 
+    <!-- 🏁 MENSAJE FINAL -->
+    <div class="overlay" id="overlayFinal">
+        <div class="modal">
+            <h1 id="tituloFinal">🚀 MISIÓN COMPLETA</h1>
+            <p id="detalleFinal">¡Llegaste a la Base Lunar a salvo!</p>
+            <button class="btn-reiniciar" id="btnReiniciar">Jugar de nuevo</button>
+        </div>
+    </div>
+
     <script>
         const canvas = document.getElementById('juego');
         const ctx = canvas.getContext('2d');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
 
-        let nave = { x: 100, y: canvas.height/2, w: 50, h: 35, vel: 5 };
-        let balas = [], aliens = [], comida = [];
+        function redimensionar() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        redimensionar();
+        window.addEventListener('resize', redimensionar);
+
+        // 🎯 Configuración de la misión
+        const META_DISTANCIA = 6500; // Distancia para llegar a la Base Lunar
+        let distanciaRecorrida = 0;
+        let estadoJuego = 'jugando'; // 'jugando' | 'victoria' | 'derrota'
+        let baseLunar = null;
+
+        let nave = {
+            x: Math.min(110, canvas.width * 0.18),
+            y: canvas.height / 2 - 20,
+            w: 62,
+            h: 38,
+            vel: 5.2,
+            estela: []
+        };
+
+        let balas = [], asteroides = [], comida = [], cometas = [];
         let puntaje = 0, vidas = 3, teclas = {}, ultimoDisparo = 0;
-        let estrellas = [], montañaArriba = [], montañaAbajo = [];
+        let estrellas = [], nebulosas = [], montañaArriba = [], montañaAbajo = [];
 
-        // ⭐ Estrellas de fondo
-        for(let i = 0; i < 200; i++) {
+        // 🌌 Nebulosas suaves de fondo
+        function crearNebulosas() {
+            nebulosas = [
+                { x: canvas.width * 0.25, y: canvas.height * 0.3, r: 220, color: 'rgba(56, 189, 248, 0.08)' },
+                { x: canvas.width * 0.72, y: canvas.height * 0.65, r: 260, color: 'rgba(168, 85, 247, 0.08)' },
+                { x: canvas.width * 0.55, y: canvas.height * 0.22, r: 190, color: 'rgba(20, 184, 166, 0.06)' }
+            ];
+        }
+        crearNebulosas();
+
+        // ⭐ Estrellas de fondo con parpadeo y paralaje
+        for (let i = 0; i < 220; i++) {
             estrellas.push({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
-                tam: Math.random() * 1.5 + 0.3
+                tam: Math.random() * 1.8 + 0.4,
+                vel: Math.random() * 1.2 + 0.3,
+                fase: Math.random() * Math.PI * 2
             });
         }
 
-        // 🌑 Montañas arriba
-        for(let x = 0; x < canvas.width + 50; x += 40) {
-            montañaArriba.push({ x, h: 40 + Math.random() * 80 });
+        // 🌑 Montañas lunares arriba y abajo
+        for (let x = 0; x < canvas.width + 80; x += 40) {
+            montañaArriba.push({ x, h: 35 + Math.random() * 65 });
+            montañaAbajo.push({ x, h: 35 + Math.random() * 65 });
         }
-        // 🌑 Montañas abajo
-        for(let x = 0; x < canvas.width + 50; x += 40) {
-            montañaAbajo.push({ x, h: 40 + Math.random() * 80 });
+
+        // ☄️ Generar cometas periódicamente
+        function generarCometa() {
+            if (estadoJuego !== 'jugando') return;
+            const desdeArriba = Math.random() > 0.45;
+            cometas.push({
+                x: desdeArriba ? Math.random() * canvas.width * 0.9 + canvas.width * 0.2 : canvas.width + 60,
+                y: desdeArriba ? -30 : Math.random() * (canvas.height * 0.55),
+                vx: -(4.5 + Math.random() * 3.5),
+                vy: 2.2 + Math.random() * 2.4,
+                largo: 75 + Math.random() * 65,
+                radio: 3 + Math.random() * 2.2
+            });
         }
+        setInterval(generarCometa, 3600);
+        generarCometa();
 
         // 🍎 Comida/frutas para recolectar
         const frutas = ['🍎', '🍊', '🍇', '🍓', '🥕', '🌽', '🍌'];
         setInterval(() => {
-            if(Math.random() > 0.7) {
+            if (estadoJuego !== 'jugando' || baseLunar) return;
+            if (Math.random() > 0.45) {
+                const techo = montañaArriba[0].h + 35;
+                const piso = canvas.height - montañaAbajo[0].h - 55;
                 comida.push({
                     x: canvas.width + 30,
-                    y: montañaArriba[0].h + 30 + Math.random() * (canvas.height - montañaArriba[0].h - montañaAbajo[0].h - 60),
+                    y: techo + Math.random() * Math.max(40, piso - techo),
                     tipo: frutas[Math.floor(Math.random() * frutas.length)],
-                    vel: 1.5
+                    vel: 2.0
                 });
             }
         }, 1500);
 
-        // 👾 Generar aliens
+        // 🪨 Generar asteroides de distintas formas y colores cobrizos/terracota
+        const paletasAsteroides = [
+            { cuerpo: '#9a634b', borde: '#c58b70', crater: '#6f4230' },
+            { cuerpo: '#84596b', borde: '#b07f93', crater: '#5c3a48' },
+            { cuerpo: '#8c6d46', borde: '#b89465', crater: '#61492c' }
+        ];
+
+        function crearPoligonoAsteroide(radio, puntas) {
+            const vertices = [];
+            for (let i = 0; i < puntas; i++) {
+                const angulo = (i / puntas) * Math.PI * 2;
+                const variacion = 0.72 + Math.random() * 0.42;
+                vertices.push({
+                    x: Math.cos(angulo) * radio * variacion,
+                    y: Math.sin(angulo) * radio * variacion
+                });
+            }
+            return vertices;
+        }
+
         setInterval(() => {
-            aliens.push({
-                x: canvas.width + 30,
-                y: montañaArriba[0].h + 30 + Math.random() * (canvas.height - montañaArriba[0].h - montañaAbajo[0].h - 60),
-                w: 35,
-                h: 25,
-                vel: 1 + Math.random()
+            if (estadoJuego !== 'jugando' || baseLunar) return;
+            const radio = 16 + Math.random() * 14;
+            const puntas = 7 + Math.floor(Math.random() * 5);
+            const paleta = paletasAsteroides[Math.floor(Math.random() * paletasAsteroides.length)];
+            const techo = montañaArriba[0].h + radio + 15;
+            const piso = canvas.height - montañaAbajo[0].h - radio - 15;
+
+            asteroides.push({
+                x: canvas.width + radio + 20,
+                y: techo + Math.random() * Math.max(40, piso - techo),
+                r: radio,
+                velX: 2.1 + Math.random() * 1.9,
+                velY: (Math.random() - 0.5) * 0.9,
+                rotacion: Math.random() * Math.PI * 2,
+                velRot: (Math.random() - 0.5) * 0.035,
+                vertices: crearPoligonoAsteroide(radio, puntas),
+                paleta,
+                crateres: [
+                    { dx: -radio * 0.25, dy: -radio * 0.2, cr: radio * 0.22 },
+                    { dx: radio * 0.28, dy: radio * 0.22, cr: radio * 0.16 }
+                ]
             });
-        }, 1200);
+        }, 1250);
 
         // ⌨️ Controles de teclado
         document.addEventListener('keydown', e => teclas[e.key] = true);
         document.addEventListener('keyup', e => teclas[e.key] = false);
 
         // 📱 Controles táctiles del celular
-        const btnArriba = document.getElementById('btnArriba');
-        const btnAbajo = document.getElementById('btnAbajo');
-        const btnIzquierda = document.getElementById('btnIzquierda');
-        const btnDerecha = document.getElementById('btnDerecha');
-        const btnDisparo = document.getElementById('btnDisparo');
+        const enlazarBoton = (id, tecla) => {
+            const el = document.getElementById(id);
+            el.addEventListener('touchstart', e => { e.preventDefault(); teclas[tecla] = true; });
+            el.addEventListener('touchend', e => { e.preventDefault(); teclas[tecla] = false; });
+        };
+        enlazarBoton('btnArriba', 'ArrowUp');
+        enlazarBoton('btnAbajo', 'ArrowDown');
+        enlazarBoton('btnIzquierda', 'ArrowLeft');
+        enlazarBoton('btnDerecha', 'ArrowRight');
+        enlazarBoton('btnDisparo', ' ');
 
-        function activarTecla(tecla) { teclas[tecla] = true; }
-        function desactivarTecla(tecla) { teclas[tecla] = false; }
+        function mostrarFinal(victoria) {
+            estadoJuego = victoria ? 'victoria' : 'derrota';
+            const overlay = document.getElementById('overlayFinal');
+            const titulo = document.getElementById('tituloFinal');
+            const detalle = document.getElementById('detalleFinal');
 
-        btnArriba.addEventListener('touchstart', e => { e.preventDefault(); activarTecla('ArrowUp'); });
-        btnArriba.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla('ArrowUp'); });
+            if (victoria) {
+                titulo.textContent = '🌙 ¡MISIÓN COMPLETA!';
+                detalle.textContent = `Acoplaste en la Base Lunar con ${puntaje} puntos y ${vidas} ❤️ restantes.`;
+            } else {
+                titulo.textContent = '💥 NAVE DAÑADA';
+                detalle.textContent = `Te quedaste sin vidas con ${puntaje} puntos. ¡Inténtalo de nuevo!`;
+            }
+            overlay.classList.add('activo');
+        }
 
-        btnAbajo.addEventListener('touchstart', e => { e.preventDefault(); activarTecla('ArrowDown'); });
-        btnAbajo.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla('ArrowDown'); });
-
-        btnIzquierda.addEventListener('touchstart', e => { e.preventDefault(); activarTecla('ArrowLeft'); });
-        btnIzquierda.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla('ArrowLeft'); });
-
-        btnDerecha.addEventListener('touchstart', e => { e.preventDefault(); activarTecla('ArrowRight'); });
-        btnDerecha.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla('ArrowRight'); });
-
-        btnDisparo.addEventListener('touchstart', e => { e.preventDefault(); activarTecla(' '); });
-        btnDisparo.addEventListener('touchend', e => { e.preventDefault(); desactivarTecla(' '); });
+        document.getElementById('btnReiniciar').addEventListener('click', () => {
+            distanciaRecorrida = 0;
+            baseLunar = null;
+            estadoJuego = 'jugando';
+            puntaje = 0;
+            vidas = 3;
+            balas = [];
+            asteroides = [];
+            comida = [];
+            nave.x = Math.min(110, canvas.width * 0.18);
+            nave.y = canvas.height / 2 - 20;
+            nave.estela = [];
+            document.getElementById('puntaje').textContent = puntaje;
+            document.getElementById('vidas').textContent = vidas;
+            document.getElementById('barraProgreso').style.width = '0%';
+            document.getElementById('porcentajeMision').textContent = '0%';
+            document.getElementById('overlayFinal').classList.remove('activo');
+        });
 
         function actualizar() {
-            // 🛸 Mover nave
-            if(teclas['ArrowUp'] && nave.y > montañaArriba[0].h + 20) nave.y -= nave.vel;
-            if(teclas['ArrowDown'] && nave.y < canvas.height - montañaAbajo[0].h - nave.h - 10) nave.y += nave.vel;
-            if(teclas['ArrowRight'] && nave.x < canvas.width - nave.w - 20) nave.x += nave.vel;
-            if(teclas['ArrowLeft'] && nave.x > 20) nave.x -= nave.vel;
+            if (estadoJuego !== 'jugando') return;
+
+            // Avance de la misión
+            if (!baseLunar) {
+                distanciaRecorrida += 2.6;
+                const pct = Math.min(100, Math.floor((distanciaRecorrida / META_DISTANCIA) * 100));
+                document.getElementById('barraProgreso').style.width = pct + '%';
+                document.getElementById('porcentajeMision').textContent = pct + '%';
+
+                if (distanciaRecorrida >= META_DISTANCIA) {
+                    baseLunar = {
+                        x: canvas.width + 60,
+                        y: canvas.height - montañaAbajo[0].h - 115,
+                        w: 130,
+                        h: 115
+                    };
+                }
+            } else {
+                baseLunar.x -= 2.2;
+                const objetivoX = canvas.width - baseLunar.w - 40;
+                if (baseLunar.x < objetivoX) {
+                    baseLunar.x = objetivoX;
+                }
+                // Llegada a la base lunar
+                if (nave.x + nave.w >= baseLunar.x + 25 &&
+                    nave.y + nave.h >= baseLunar.y &&
+                    nave.y <= baseLunar.y + baseLunar.h) {
+                    document.getElementById('barraProgreso').style.width = '100%';
+                    document.getElementById('porcentajeMision').textContent = '100%';
+                    mostrarFinal(true);
+                    return;
+                }
+            }
+
+            // 🛸 Mover nave OVNI
+            if (teclas['ArrowUp'] && nave.y > montañaArriba[0].h + 18) nave.y -= nave.vel;
+            if (teclas['ArrowDown'] && nave.y < canvas.height - montañaAbajo[0].h - nave.h - 12) nave.y += nave.vel;
+            if (teclas['ArrowRight'] && nave.x < canvas.width - nave.w - 20) nave.x += nave.vel;
+            if (teclas['ArrowLeft'] && nave.x > 16) nave.x -= nave.vel;
+
+            nave.estela.push({ x: nave.x + 6, y: nave.y + nave.h / 2 + 4, alpha: 0.45 });
+            nave.estela.forEach(p => { p.x -= 3; p.alpha -= 0.03; });
+            nave.estela = nave.estela.filter(p => p.alpha > 0);
 
             // 🔫 Disparo
-            if(teclas[' '] && Date.now() - ultimoDisparo > 350) {
-                balas.push({ x: nave.x + nave.w, y: nave.y + nave.h/2 - 3, w: 12, h: 6 });
+            if (teclas[' '] && Date.now() - ultimoDisparo > 300) {
+                balas.push({ x: nave.x + nave.w, y: nave.y + nave.h / 2 - 2, w: 15, h: 5 });
                 ultimoDisparo = Date.now();
             }
 
             // Mover balas
             balas = balas.filter(b => {
-                b.x += 10;
+                b.x += 11;
                 return b.x < canvas.width;
             });
 
-            // Mover aliens
-            aliens = aliens.filter(a => {
-                a.x -= a.vel;
+            // Mover asteroides
+            asteroides = asteroides.filter(a => {
+                a.x -= a.velX;
+                a.y += a.velY;
+                a.rotacion += a.velRot;
+
+                if (a.y - a.r < montañaArriba[0].h + 6 || a.y + a.r > canvas.height - montañaAbajo[0].h - 6) {
+                    a.velY *= -1;
+                }
+
                 // Colisión con nave
-                if(a.x < nave.x + nave.w && a.x + a.w > nave.x &&
-                   a.y < nave.y + nave.h && a.y + a.h > nave.y) {
+                const centroX = nave.x + nave.w / 2;
+                const centroY = nave.y + nave.h / 2;
+                const dx = a.x - centroX;
+                const dy = a.y - centroY;
+                if (Math.hypot(dx, dy) < a.r + 22) {
                     vidas--;
-                    document.getElementById('vidas').textContent = vidas;
+                    document.getElementById('vidas').textContent = Math.max(0, vidas);
+                    if (vidas <= 0) {
+                        mostrarFinal(false);
+                    }
                     return false;
                 }
-                return a.x > -50;
+                return a.x > -a.r - 40;
             });
 
             // Mover comida
             comida = comida.filter(c => {
                 c.x -= c.vel;
-                // Recolectar comida
-                if(c.x < nave.x + nave.w && c.x + 25 > nave.x &&
-                   c.y < nave.y + nave.h && c.y + 25 > nave.y) {
+                if (c.x < nave.x + nave.w && c.x + 26 > nave.x &&
+                    c.y < nave.y + nave.h && c.y + 26 > nave.y) {
                     puntaje += 5;
                     document.getElementById('puntaje').textContent = puntaje;
                     return false;
                 }
-                return c.x > -50;
+                return c.x > -40;
             });
 
-            // Colisión balas con aliens
-            balas.forEach((b, bi) => {
-                aliens.forEach((a, ai) => {
-                    if(b.x < a.x + a.w && b.x + b.w > a.x &&
-                       b.y < a.y + a.h && b.y + b.h > a.y) {
+            // Colisión balas con asteroides
+            for (let bi = balas.length - 1; bi >= 0; bi--) {
+                const b = balas[bi];
+                for (let ai = asteroides.length - 1; ai >= 0; ai--) {
+                    const a = asteroides[ai];
+                    if (Math.hypot((b.x + b.w / 2) - a.x, (b.y + b.h / 2) - a.y) < a.r + 6) {
                         balas.splice(bi, 1);
-                        aliens.splice(ai, 1);
+                        asteroides.splice(ai, 1);
                         puntaje += 10;
                         document.getElementById('puntaje').textContent = puntaje;
+                        break;
                     }
-                });
+                }
+            }
+
+            // Mover cometas
+            cometas.forEach(co => {
+                co.x += co.vx;
+                co.y += co.vy;
+            });
+            cometas = cometas.filter(co => co.x > -200 && co.y < canvas.height + 200);
+
+            // Mover estrellas y montañas
+            estrellas.forEach(s => {
+                s.x -= s.vel;
+                s.fase += 0.04;
+                if (s.x < 0) {
+                    s.x = canvas.width;
+                    s.y = Math.random() * canvas.height;
+                }
             });
 
-            // Mover montañas
             montañaArriba.forEach(m => {
-                m.x -= 0.3;
-                if(m.x < -40) { m.x = canvas.width + 40; m.h = 40 + Math.random() * 80; }
+                m.x -= 0.7;
+                if (m.x < -50) { m.x = canvas.width + 40; m.h = 35 + Math.random() * 65; }
             });
             montañaAbajo.forEach(m => {
-                m.x -= 0.3;
-                if(m.x < -40) { m.x = canvas.width + 40; m.h = 40 + Math.random() * 80; }
+                m.x -= 0.7;
+                if (m.x < -50) { m.x = canvas.width + 40; m.h = 35 + Math.random() * 65; }
             });
         }
 
-        function dibujar() {
-            ctx.fillStyle = '#000';
+        function dibujarFondo() {
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#050816');
+            grad.addColorStop(0.55, '#0b1026');
+            grad.addColorStop(1, '#120b24');
+            ctx.fillStyle = grad;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Nebulosas
+            nebulosas.forEach(n => {
+                const ng = ctx.createRadialGradient(n.x, n.y, 10, n.x, n.y, n.r);
+                ng.addColorStop(0, n.color);
+                ng.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = ng;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
 
             // Estrellas
             estrellas.forEach(s => {
-                ctx.fillStyle = '#fff';
+                const brillo = 0.45 + 0.55 * Math.sin(s.fase);
+                ctx.fillStyle = `rgba(255, 255, 255, ${brillo.toFixed(2)})`;
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.tam, 0, Math.PI * 2);
                 ctx.fill();
             });
 
-            // 🌑 Montañas lunares ARRIBA
-            ctx.fillStyle = '#2a2a2a';
+            // Cometas
+            cometas.forEach(co => {
+                const colaX = co.x - co.vx * (co.largo / 7);
+                const colaY = co.y - co.vy * (co.largo / 7);
+                const cg = ctx.createLinearGradient(co.x, co.y, colaX, colaY);
+                cg.addColorStop(0, 'rgba(224, 242, 254, 0.95)');
+                cg.addColorStop(0.4, 'rgba(125, 211, 252, 0.45)');
+                cg.addColorStop(1, 'rgba(125, 211, 252, 0)');
+
+                ctx.strokeStyle = cg;
+                ctx.lineWidth = co.radio * 2.2;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(co.x, co.y);
+                ctx.lineTo(colaX, colaY);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(co.x, co.y, co.radio, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function dibujarMontanas() {
+            ctx.fillStyle = '#1e2433';
             ctx.beginPath();
             ctx.moveTo(0, 0);
             montañaArriba.forEach(m => ctx.lineTo(m.x, m.h));
@@ -242,42 +569,147 @@
             ctx.closePath();
             ctx.fill();
 
-            // 🌑 Montañas lunares ABAJO
-            ctx.fillStyle = '#2a2a2a';
+            ctx.fillStyle = '#252c3d';
             ctx.beginPath();
             ctx.moveTo(0, canvas.height);
             montañaAbajo.forEach(m => ctx.lineTo(m.x, canvas.height - m.h));
             ctx.lineTo(canvas.width, canvas.height);
             ctx.closePath();
             ctx.fill();
+        }
 
-            // 🛸 Nave/Ovni
-            ctx.fillStyle = '#c0c0c0';
-            ctx.beginPath();
-            ctx.ellipse(nave.x + 25, nave.y + 17, 25, 14, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = '#ffff00';
-            ctx.fillRect(nave.x + 10, nave.y + 18, 5, 5);
-            ctx.fillRect(nave.x + 22, nave.y + 22, 5, 5);
-            ctx.fillRect(nave.x + 35, nave.y + 18, 5, 5);
-
-            // 🔫 Balas
-            ctx.fillStyle = '#ffeb3b';
-            balas.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
-
-            // 👾 Aliens
-            ctx.fillStyle = '#ff0066';
-            aliens.forEach(a => {
+        function dibujarOvni() {
+            // Estela
+            nave.estela.forEach(p => {
+                ctx.fillStyle = `rgba(56, 189, 248, ${p.alpha})`;
                 ctx.beginPath();
-                ctx.arc(a.x + 17, a.y + 12, 15, 0, Math.PI * 2);
+                ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.fillStyle = '#000';
-                ctx.fillRect(a.x + 8, a.y + 8, 4, 4);
-                ctx.fillRect(a.x + 22, a.y + 8, 4, 4);
-                ctx.fillStyle = '#ff0066';
             });
 
-            // 🍎 Comida
+            const cx = nave.x + nave.w / 2;
+            const cy = nave.y + nave.h / 2 + 3;
+
+            // Cúpula superior
+            const cupulaGrad = ctx.createLinearGradient(cx, cy - 22, cx, cy);
+            cupulaGrad.addColorStop(0, '#bae6fd');
+            cupulaGrad.addColorStop(1, '#0284c7');
+            ctx.fillStyle = cupulaGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy - 3, 14, Math.PI, 0);
+            ctx.fill();
+
+            // Reflejo en cúpula
+            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx - 2, cy - 3, 10, Math.PI * 1.15, Math.PI * 1.65);
+            ctx.stroke();
+
+            // Disco metálico
+            const cascoGrad = ctx.createLinearGradient(0, cy - 8, 0, cy + 12);
+            cascoGrad.addColorStop(0, '#f1f5f9');
+            cascoGrad.addColorStop(0.5, '#94a3b8');
+            cascoGrad.addColorStop(1, '#475569');
+            ctx.fillStyle = cascoGrad;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 2, 31, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Luces del OVNI
+            const pulso = 0.5 + 0.5 * Math.sin(Date.now() * 0.012);
+            const lucesX = [cx - 16, cx, cx + 16];
+            lucesX.forEach((lx, idx) => {
+                ctx.fillStyle = idx === 1
+                    ? `rgba(74, 222, 128, ${0.5 + 0.5 * pulso})`
+                    : `rgba(250, 204, 21, ${0.5 + 0.5 * (1 - pulso)})`;
+                ctx.beginPath();
+                ctx.arc(lx, cy + 3, 3.3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+        }
+
+        function dibujarBaseLunar() {
+            if (!baseLunar) return;
+            const { x, y, w, h } = baseLunar;
+
+            // Torre y módulo principal
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(x + 15, y + 35, w - 30, h - 35);
+
+            // Domo habitacional
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(x + w / 2, y + 35, 28, Math.PI, 0);
+            ctx.fill();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Antena y luz de baliza
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x + w - 24, y + 35);
+            ctx.lineTo(x + w - 24, y - 6);
+            ctx.stroke();
+
+            ctx.fillStyle = Math.sin(Date.now() * 0.01) > 0 ? '#4ade80' : '#22c55e';
+            ctx.beginPath();
+            ctx.arc(x + w - 24, y - 8, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Etiqueta BASE
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 12px Arial';
+            ctx.fillText('BASE', x + 36, y + 65);
+        }
+
+        function dibujar() {
+            dibujarFondo();
+            dibujarMontanas();
+            dibujarBaseLunar();
+            dibujarOvni();
+
+            // Balas
+            ctx.fillStyle = '#fde047';
+            balas.forEach(b => {
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+            });
+
+            // Asteroides
+            asteroides.forEach(a => {
+                ctx.save();
+                ctx.translate(a.x, a.y);
+                ctx.rotate(a.rotacion);
+
+                ctx.fillStyle = a.paleta.cuerpo;
+                ctx.strokeStyle = a.paleta.borde;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                a.vertices.forEach((v, idx) => {
+                    if (idx === 0) ctx.moveTo(v.x, v.y);
+                    else ctx.lineTo(v.x, v.y);
+                });
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Cráteres
+                ctx.fillStyle = a.paleta.crater;
+                a.crateres.forEach(cr => {
+                    ctx.beginPath();
+                    ctx.arc(cr.dx, cr.dy, cr.cr, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+            });
+
+            // Comida
             ctx.font = '24px Arial';
             comida.forEach(c => ctx.fillText(c.tipo, c.x, c.y + 20));
         }
@@ -291,4 +723,3 @@
     </script>
 </body>
 </html>
- 
