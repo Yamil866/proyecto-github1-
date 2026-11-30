@@ -1,551 +1,153 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>👽 Rescate a Marvin — Jefe Final</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-        body {
-            background: #050510;
-            overflow: hidden;
-            font-family: 'Segoe UI', Arial, sans-serif;
-            color: #fff;
-        }
-        canvas {
-            display: block;
-            position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 1;
-        }
+window.addEventListener('resize', ajustarCanvas);
 
-        /* HUD SUPERIOR */
-        .ui {
-            position: absolute;
-            top: 12px;
-            left: 16px;
-            z-index: 10;
-            font-size: 15px;
-            pointer-events: none;
-            background: rgba(10, 14, 30, 0.72);
-            backdrop-filter: blur(6px);
-            padding: 10px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-        }
-        .titulo-jefe {
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            color: #ff8a80;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-        .badge-fase {
-            font-size: 12px;
-            background: rgba(255, 82, 82, 0.25);
-            border: 1px solid rgba(255, 82, 82, 0.6);
-            color: #ffbaba;
-            padding: 2px 8px;
-            border-radius: 999px;
-        }
-        .barra-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-top: 6px;
-        }
-        .barra-vida {
-            width: 210px;
-            height: 18px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-        .vida-jefe {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(90deg, #ff1744, #ff9100);
-            border-radius: 999px;
-            transition: width 0.2s ease-out;
-        }
-        .stats-fila {
-            margin-top: 8px;
-            display: flex;
-            gap: 14px;
-            font-size: 14px;
-        }
-
-        /* BOTONES SUPERIORES DERECHA */
-        .top-actions {
-            position: absolute;
-            top: 12px;
-            right: 16px;
-            z-index: 20;
-            display: flex;
-            gap: 8px;
-        }
-        .btn-top {
-            background: rgba(15, 20, 40, 0.75);
-            color: #e0e6ff;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 7px 12px;
-            border-radius: 10px;
-            font-size: 13px;
-            text-decoration: none;
-            cursor: pointer;
-            transition: background 0.15s, transform 0.1s;
-        }
-        .btn-top:hover { background: rgba(255, 255, 255, 0.16); }
-        .btn-top:active { transform: scale(0.96); }
-
-        .marvin {
-            position: absolute;
-            bottom: 122px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #fff176;
-            font-size: 14px;
-            z-index: 10;
-            pointer-events: none;
-            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-            background: rgba(0, 0, 0, 0.45);
-            padding: 4px 12px;
-            border-radius: 999px;
-            white-space: nowrap;
-        }
-
-        /* BOTONES TÁCTILES */
-        .controles {
-            position: absolute;
-            bottom: 14px;
-            left: 14px;
-            z-index: 15;
-            display: grid;
-            grid-template-columns: repeat(3, 64px);
-            gap: 7px;
-        }
-        .boton-control {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(4px);
-            color: #fff;
-            font-size: 22px;
-            border: 1.5px solid rgba(255, 255, 255, 0.45);
-            touch-action: manipulation;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .boton-control:active, .boton-control.activo {
-            background: rgba(255, 255, 255, 0.35);
-            transform: scale(0.94);
-        }
-
-        .boton-disparo {
-            position: absolute;
-            bottom: 24px;
-            right: 22px;
-            width: 86px;
-            height: 86px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 30% 30%, #fff59d, #fbc02d);
-            color: #111;
-            font-size: 26px;
-            border: 3px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 0 22px rgba(255, 235, 59, 0.45);
-            z-index: 15;
-            touch-action: manipulation;
-            cursor: pointer;
-        }
-        .boton-disparo:active, .boton-disparo.activo {
-            transform: scale(0.93);
-        }
-
-        /* OVERLAY FINAL / PAUSA */
-        .overlay {
-            position: absolute;
-            inset: 0;
-            z-index: 25;
-            background: rgba(5, 8, 20, 0.78);
-            backdrop-filter: blur(5px);
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 20px;
-        }
-        .overlay.visible { display: flex; }
-        .overlay h1 { font-size: clamp(28px, 5vw, 46px); margin-bottom: 10px; }
-        .overlay p { font-size: clamp(15px, 2.5vw, 20px); color: #dce3ff; margin-bottom: 8px; max-width: 520px; }
-        .btn-reiniciar {
-            margin-top: 18px;
-            background: linear-gradient(135deg, #ffeb3b, #ff9800);
-            color: #111;
-            font-weight: 700;
-            font-size: 16px;
-            border: none;
-            padding: 12px 26px;
-            border-radius: 999px;
-            cursor: pointer;
-            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.35);
-            transition: transform 0.12s;
-        }
-        .btn-reiniciar:hover { transform: scale(1.04); }
-
-        @media (max-width: 600px) {
-            .ui { font-size: 13px; padding: 8px 11px; }
-            .barra-vida { width: 145px; height: 15px; }
-            .controles { grid-template-columns: repeat(3, 56px); gap: 6px; bottom: 12px; left: 12px; }
-            .boton-control { width: 56px; height: 56px; font-size: 19px; }
-            .boton-disparo { width: 76px; height: 76px; font-size: 22px; bottom: 20px; right: 16px; }
-            .marvin { bottom: 190px; font-size: 12px; }
-        }
-    </style>
-</head>
-<body>
-    <div class="ui">
-        <div class="titulo-jefe">
-            <span>👹 JEFE MARCIANO</span>
-            <span class="badge-fase" id="badge-fase">FASE 1</span>
-        </div>
-        <div class="barra-wrap">
-            <div class="barra-vida"><div class="vida-jefe" id="barra-jefe"></div></div>
-            <span id="porcentaje">100%</span>
-        </div>
-        <div class="stats-fila">
-            <span>❤️ <strong id="vidas">❤️❤️❤️</strong></span>
-            <span>💥 Pts: <strong id="puntaje">0</strong></span>
-            <span>🏆 Mejor: <strong id="record">0</strong></span>
-        </div>
-    </div>
-
-    <div class="top-actions">
-        <button class="btn-top" id="btnPausa" title="Pausar (P)">⏸️ Pausa</button>
-        <a href="index.html" class="btn-top">← Volver</a>
-    </div>
-
-    <div class="marvin">👽 ¡Derrota al villano y rescata a Marvin! 🔗</div>
-
-    <!-- CONTROLES TÁCTILES -->
-    <div class="controles">
-        <div></div>
-        <button class="boton-control" id="btnArriba" aria-label="Arriba">⬆️</button>
-        <div></div>
-        <button class="boton-control" id="btnIzquierda" aria-label="Izquierda">⬅️</button>
-        <button class="boton-control" id="btnAbajo" aria-label="Abajo">⬇️</button>
-        <button class="boton-control" id="btnDerecha" aria-label="Derecha">➡️</button>
-    </div>
-    <button class="boton-disparo" id="btnDisparo" aria-label="Disparar">🔫</button>
-
-    <!-- PANTALLA FINAL / PAUSA -->
-    <div class="overlay" id="overlay">
-        <h1 id="overlay-titulo"></h1>
-        <p id="overlay-sub1"></p>
-        <p id="overlay-sub2"></p>
-        <button class="btn-reiniciar" id="btnReiniciar">🔄 Jugar de nuevo (R)</button>
-    </div>
-
-    <canvas id="juego"></canvas>
-
-    <script>
-        const canvas = document.getElementById('juego');
-        const ctx = canvas.getContext('2d');
-
-        const overlay = document.getElementById('overlay');
-        const overlayTitulo = document.getElementById('overlay-titulo');
-        const overlaySub1 = document.getElementById('overlay-sub1');
-        const overlaySub2 = document.getElementById('overlay-sub2');
-        const btnReiniciar = document.getElementById('btnReiniciar');
-        const btnPausa = document.getElementById('btnPausa');
-
-        function ajustarCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            if (typeof jefe !== 'undefined') {
-                jefe.x = Math.max(canvas.width * 0.55, canvas.width - 190);
-                jefe.y = Math.min(Math.max(60, jefe.y), canvas.height - jefe.h - 60);
+        function dibujarNave() {
+            // Parpadeo si está invulnerable
+            if (Date.now() < invulnerableHasta && Math.floor(Date.now() / 80) % 2 === 0) {
+                return;
             }
-            if (typeof nave !== 'undefined') {
-                nave.x = Math.min(Math.max(20, nave.x), canvas.width - nave.w - 20);
-                nave.y = Math.min(Math.max(20, nave.y), canvas.height - nave.h - 20);
+
+            const cx = nave.x + nave.w / 2;
+            const cy = nave.y + nave.h / 2;
+
+            ctx.save();
+            // Cúpula del OVNI
+            ctx.fillStyle = '#80deea';
+            ctx.beginPath();
+            ctx.arc(cx, cy - 4, nave.w * 0.24, Math.PI, 0);
+            ctx.fill();
+
+            // Disco metálico del OVNI
+            ctx.fillStyle = '#4fc3f7';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 2, nave.w * 0.5, nave.h * 0.28, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#e1f5fe';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // Luces del OVNI
+            const luces = ['#ffeb3b', '#69f0ae', '#ff5252'];
+            for (let i = -1; i <= 1; i++) {
+                ctx.fillStyle = luces[i + 1];
+                ctx.beginPath();
+                ctx.arc(cx + i * 12, cy + 3, 3, 0, Math.PI * 2);
+                ctx.fill();
             }
-        }
-        ajustarCanvas();
-
-        const frutas = ['🍎', '🍊', '🍇', '🍓', '🥕', '🌽', '🍌'];
-        const maxVidas = 4;
-
-        let estrellas = [];
-        for (let i = 0; i < 160; i++) {
-            const capa = Math.random() < 0.35 ? 1.8 : 0.7;
-            estrellas.push({
-                x: Math.random() * canvas.width,
-                y: Math.random() * canvas.height,
-                tam: Math.random() * 1.6 + 0.4,
-                vel: capa,
-                parpadeo: Math.random() * Math.PI * 2
-            });
+            ctx.restore();
         }
 
-        let nave, jefe, balas, balasJefe, comida, particulas, flotantes;
-        let puntaje, vidas, teclas, ultimoDisparo, invulnerableHasta, flashJefeHasta;
-        let estadoJuego; // 'jugando' | 'pausa' | 'victoria' | 'derrota'
-        let record = Number(localStorage.getItem('recordMarvin') || 0);
+        function dibujarJefe() {
+            const golpeado = Date.now() < flashJefeHasta;
+            const cx = jefe.x + jefe.w / 2;
+            const cy = jefe.y + jefe.h / 2;
 
-        function iniciarPartida() {
-            nave = {
-                x: Math.min(110, canvas.width * 0.15),
-                y: canvas.height / 2 - 20,
-                w: 48,
-                h: 36,
-                vel: 5.5
-            };
-            jefe = {
-                x: Math.max(canvas.width * 0.55, canvas.width - 190),
-                y: canvas.height / 2 - 50,
-                w: 110,
-                h: 95,
-                vida: 100,
-                maxVida: 100,
-                fase: 1,
-                direccion: 1,
-                contador: 0
-            };
-            balas = [];
-            balasJefe = [];
-            comida = [];
-            particulas = [];
-            flotantes = [];
-            puntaje = 0;
-            vidas = 3;
-            teclas = {};
-            ultimoDisparo = 0;
-            invulnerableHasta = 0;
-            flashJefeHasta = 0;
-            estadoJuego = 'jugando';
-            overlay.classList.remove('visible');
-            btnPausa.textContent = '⏸️ Pausa';
-            actualizarUI();
+            ctx.save();
+            // Cuerpo del villano / nave nodriza
+            ctx.fillStyle = golpeado ? '#ffffff' : (jefe.fase === 3 ? '#d50000' : jefe.fase === 2 ? '#ff6d00' : '#7b1fa2');
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, jefe.w * 0.5, jefe.h * 0.45, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ff8a80';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Ojos amenazantes del villano
+            ctx.fillStyle = golpeado ? '#111' : '#ffeb3b';
+            ctx.beginPath();
+            ctx.arc(cx - 18, cy - 8, 9, 0, Math.PI * 2);
+            ctx.arc(cx + 6, cy - 8, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pupilas
+            ctx.fillStyle = '#111';
+            ctx.beginPath();
+            ctx.arc(cx - 21, cy - 8, 4, 0, Math.PI * 2);
+            ctx.arc(cx + 3, cy - 8, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Boca / cañón
+            ctx.strokeStyle = '#ff1744';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx - 28, cy + 16);
+            ctx.lineTo(cx - 6, cy + 16);
+            ctx.stroke();
+            ctx.restore();
         }
 
-        function crearParticulas(x, y, color, cantidad = 10) {
-            for (let i = 0; i < cantidad; i++) {
-                const ang = Math.random() * Math.PI * 2;
-                const spd = 1 + Math.random() * 3.5;
-                particulas.push({
-                    x, y,
-                    vx: Math.cos(ang) * spd,
-                    vy: Math.sin(ang) * spd,
-                    vida: 1,
-                    color,
-                    tam: 2 + Math.random() * 3
-                });
-            }
-        }
+        function dibujar() {
+            const grad = ctx.createRadialGradient(
+                canvas.width * 0.75, canvas.height * 0.4, 40,
+                canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height)
+            );
+            grad.addColorStop(0, '#1a103c');
+            grad.addColorStop(0.55, '#090b1e');
+            grad.addColorStop(1, '#050510');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        function crearTextoFlotante(x, y, texto, color = '#ffeb3b') {
-            flotantes.push({ x, y, texto, color, vida: 1 });
-        }
-
-        // CONTROLES TÁCTILES
-        function vincularBoton(id, key, elVisual) {
-            const el = document.getElementById(id);
-            const activar = (e) => {
-                e.preventDefault();
-                teclas[key] = true;
-                (elVisual || el).classList.add('activo');
-            };
-            const desactivar = (e) => {
-                e.preventDefault();
-                teclas[key] = false;
-                (elVisual || el).classList.remove('activo');
-            };
-            el.addEventListener('touchstart', activar, { passive: false });
-            el.addEventListener('touchend', desactivar, { passive: false });
-            el.addEventListener('touchcancel', desactivar, { passive: false });
-            el.addEventListener('mousedown', activar);
-            window.addEventListener('mouseup', desactivar);
-        }
-
-        vincularBoton('btnArriba', 'ArrowUp');
-        vincularBoton('btnAbajo', 'ArrowDown');
-        vincularBoton('btnIzquierda', 'ArrowLeft');
-        vincularBoton('btnDerecha', 'ArrowRight');
-        vincularBoton('btnDisparo', ' ');
-
-        // TECLADO
-        document.addEventListener('keydown', (e) => {
-            const k = e.key.toLowerCase();
-            if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
-                e.preventDefault();
-            }
-            teclas[k] = true;
-
-            if (k === 'p' || k === 'escape') {
-                alternarPausa();
-            } else if (k === 'r' && (estadoJuego === 'victoria' || estadoJuego === 'derrota')) {
-                iniciarPartida();
-            }
-        });
-
-        document.addEventListener('keyup', (e) => {
-            teclas[e.key.toLowerCase()] = false;
-        });
-
-        function alternarPausa() {
-            if (estadoJuego === 'jugando') {
-                estadoJuego = 'pausa';
-                btnPausa.textContent = '▶️ Reanudar';
-                overlayTitulo.textContent = '⏸️ Juego en pausa';
-                overlaySub1.textContent = 'Tomate un respiro, Marvin sigue esperando.';
-                overlaySub2.textContent = 'Presioná P o el botón para continuar.';
-                btnReiniciar.textContent = '▶️ Continuar';
-                overlay.classList.add('visible');
-            } else if (estadoJuego === 'pausa') {
-                estadoJuego = 'jugando';
-                btnPausa.textContent = '⏸️ Pausa';
-                btnReiniciar.textContent = '🔄 Jugar de nuevo (R)';
-                overlay.classList.remove('visible');
-            }
-        }
-
-        btnPausa.addEventListener('click', alternarPausa);
-        btnReiniciar.addEventListener('click', () => {
-            if (estadoJuego === 'pausa') alternarPausa();
-            else iniciarPartida();
-        });
-
-        function actualizarUI() {
-            const porc = Math.max(0, Math.round((jefe.vida / jefe.maxVida) * 100));
-            document.getElementById('barra-jefe').style.width = porc + '%';
-            document.getElementById('porcentaje').textContent = porc + '%';
-            document.getElementById('badge-fase').textContent = `FASE ${jefe.fase}`;
-            document.getElementById('vidas').textContent = '❤️'.repeat(Math.max(0, vidas)) || '💔';
-            document.getElementById('puntaje').textContent = puntaje;
-            if (puntaje > record) {
-                record = puntaje;
-                localStorage.setItem('recordMarvin', String(record));
-            }
-            document.getElementById('record').textContent = record;
-        }
-
-        function mostrarFin(victoria) {
-            estadoJuego = victoria ? 'victoria' : 'derrota';
-            btnReiniciar.textContent = '🔄 Jugar de nuevo (R)';
-            if (victoria) {
-                localStorage.setItem('jefeDerrotado', 'si');
-                const completadas = JSON.parse(localStorage.getItem('misionesCompletadas') || '[]');
-                if (!completadas.includes(5)) {
-                    completadas.push(5);
-                    localStorage.setItem('misionesCompletadas', JSON.stringify(completadas));
-                }
-                overlayTitulo.textContent = '🎉 ¡VICTORIA! 🏆';
-                overlaySub1.textContent = `Puntaje final: ${puntaje} (Mejor: ${record})`;
-                overlaySub2.textContent = '¡Rescataste a Marvin! Marvin dice: ¡Gracias, amigo! 👽🤝🛸';
-            } else {
-                overlayTitulo.textContent = '💀 DERROTADO';
-                overlaySub1.textContent = `Puntaje alcanzado: ${puntaje} (Mejor: ${record})`;
-                overlaySub2.textContent = 'Esquivá las ráfagas del jefe y aprovechá las frutas.';
-            }
-            overlay.classList.add('visible');
-        }
-
-        function colision(a, b) {
-            return a.x < b.x + b.w &&
-                   a.x + a.w > b.x &&
-                   a.y < b.y + b.h &&
-                   a.y + a.h > b.y;
-        }
-
-        function actualizar() {
-            const ahora = Date.now();
-
-            // Fondo estrellado siempre sutilmente activo
+            // Estrellas
             estrellas.forEach((s) => {
-                s.parpadeo += 0.03;
-                if (estadoJuego === 'jugando') {
-                    s.x -= s.vel * 0.4;
-                    if (s.x < 0) {
-                        s.x = canvas.width;
-                        s.y = Math.random() * canvas.height;
-                    }
-                }
+                const alpha = 0.45 + 0.55 * Math.sin(s.parpadeo);
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.tam, 0, Math.PI * 2);
+                ctx.fill();
             });
 
-            // Partículas y textos flotantes
-            particulas = particulas.filter((p) => {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vida -= 0.03;
-                return p.vida > 0;
-            });
-            flotantes = flotantes.filter((f) => {
-                f.y -= 1.1;
-                f.vida -= 0.02;
-                return f.vida > 0;
+            // Comida / bonus
+            ctx.font = '24px "Segoe UI Emoji", "Apple Color Emoji", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            comida.forEach((c) => {
+                ctx.fillText(c.tipo, c.x + c.w / 2, c.y + c.h / 2);
             });
 
-            if (estadoJuego !== 'jugando') return;
-
-            jefe.contador++;
-
-            // Movimiento nave (Flechas o WASD)
-            const arriba = teclas['arrowup'] || teclas['w'];
-            const abajo = teclas['arrowdown'] || teclas['s'];
-            const izq = teclas['arrowleft'] || teclas['a'];
-            const der = teclas['arrowright'] || teclas['d'];
-            const dispara = teclas[' '] || teclas['enter'];
-
-            if (arriba && nave.y > 16) nave.y -= nave.vel;
-            if (abajo && nave.y < canvas.height - nave.h - 16) nave.y += nave.vel;
-            if (izq && nave.x > 16) nave.x -= nave.vel;
-            if (der && nave.x < canvas.width - nave.w - 16) nave.x += nave.vel;
-
-            // Estela de nave
-            if (jefe.contador % 3 === 0) {
-                particulas.push({
-                    x: nave.x + 4,
-                    y: nave.y + nave.h / 2 + (Math.random() - 0.5) * 8,
-                    vx: -2.2,
-                    vy: (Math.random() - 0.5) * 0.6,
-                    vida: 0.65,
-                    color: '#64b5f6',
-                    tam: 2.5
-                });
-            }
-
-            // Disparo jugador
-            if (dispara && ahora - ultimoDisparo > 240) {
-                balas.push({
-                    x: nave.x + nave.w,
-                    y: nave.y + nave.h / 2 - 3,
-                    w: 16,
-                    h: 6
-                });
-                ultimoDisparo = ahora;
-            }
-
-            // Balas jugador
-            balas = balas.filter((b) => {
-                b.x += 13;
-                if (colision(b, jefe)) {
-                    jefe.vida -= 3.5;
-                    puntaje += 5;
-                    flashJefeHasta = ahora + 90;
-                    crearParticulas(b.x, b.y, '#ffeb3b', 7);
-                    return false;
-                }
-                return b.x < canvas.width + 20;
+            // Balas del jugador
+            ctx.fillStyle = '#ffeb3b';
+            balas.forEach((b) => {
+                ctx.fillRect(b.x, b.y, b.w, b.h);
             });
 
-            // Movimiento jefe
-            const velJefe = jefe
+            // Balas del jefe
+            ctx.fillStyle = '#ff5252';
+            balasJefe.forEach((b) => {
+                ctx.beginPath();
+                ctx.ellipse(b.x + b.w / 2, b.y + b.h / 2, b.w / 2, b.h / 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // OVNI (nave) y Villano (jefe)
+            if (nave) dibujarNave();
+            if (jefe) dibujarJefe();
+
+            // Partículas
+            particulas.forEach((p) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.vida);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.tam, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Textos flotantes
+            flotantes.forEach((f) => {
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, f.vida);
+                ctx.fillStyle = f.color;
+                ctx.font = 'bold 16px "Segoe UI", sans-serif';
+                ctx.fillText(f.texto, f.x, f.y);
+                ctx.restore();
+            });
+        }
+
+        function loop() {
+            actualizar();
+            dibujar();
+            requestAnimationFrame(loop);
+        }
+
+        iniciarPartida();
+        loop();
