@@ -35,7 +35,7 @@
             width: 70px; height: 70px; border-radius: 50%;
             background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);
             color: white; font-size: 22px; display: flex; align-items: center; justify-content: center;
-            touch-action: manipulation;
+            touch-action: manipulation; user-select: none;
         }
         .btn-disparo {
             position: absolute; bottom: 35px; right: 30px;
@@ -43,7 +43,7 @@
             background: rgba(255, 235, 59, 0.7); border: 3px solid #fff59d;
             color: #000; font-size: 24px; font-weight: bold;
             display: flex; align-items: center; justify-content: center;
-            touch-action: manipulation; z-index: 10;
+            touch-action: manipulation; user-select: none; z-index: 10;
         }
 
         .overlay {
@@ -147,17 +147,21 @@
                 vida: 100,
                 vidaMax: 100,
                 direccion: 1,
-                ultimoDisparo: 0,
+                ultimoDisparo: Date.now(),
                 golpeado: 0
             };
+            document.getElementById('barraJefe').style.width = '100%';
             document.getElementById('jefeHud').classList.add('activo');
-            document.getElementById('mensaje').textContent = '¡DERROTÁ AL JEFE!';
+            document.getElementById('mensaje').textContent = '¡DERROTÁ AL JEFE MARCIANO!';
         }
 
         function conectarBoton(id, tecla) {
             const btn = document.getElementById(id);
-            btn.addEventListener('touchstart', e => { e.preventDefault(); teclas[tecla] = true; });
-            btn.addEventListener('touchend', e => { e.preventDefault(); teclas[tecla] = false; });
+            const activar = e => { e.preventDefault(); teclas[tecla] = true; };
+            const desactivar = e => { e.preventDefault(); teclas[tecla] = false; };
+            btn.addEventListener('touchstart', activar, { passive: false });
+            btn.addEventListener('touchend', desactivar, { passive: false });
+            btn.addEventListener('touchcancel', desactivar, { passive: false });
         }
         conectarBoton('btnArriba', 'ArrowUp');
         conectarBoton('btnAbajo', 'ArrowDown');
@@ -174,10 +178,10 @@
         function disparar() {
             if (Date.now() - ultimoDisparo > 250) {
                 balas.push({
-                    x: nave.x + nave.w / 2 - 4,
-                    y: nave.y,
-                    w: 8,
-                    h: 15,
+                    x: nave.x + nave.w,
+                    y: nave.y + nave.h / 2 - 4,
+                    w: 16,
+                    h: 8,
                     vel: 10
                 });
                 ultimoDisparo = Date.now();
@@ -186,10 +190,10 @@
 
         function dispararJefe() {
             balasJefe.push({
-                x: jefe.x + jefe.w / 2 - 5,
-                y: jefe.y + jefe.h,
-                w: 10,
-                h: 15,
+                x: jefe.x - 12,
+                y: jefe.y + jefe.h / 2 - 5,
+                w: 14,
+                h: 10,
                 vel: 5
             });
             jefe.ultimoDisparo = Date.now();
@@ -199,11 +203,11 @@
             estado = victoria ? 'victoria' : 'derrota';
             const overlay = document.getElementById('overlayFinal');
             if (victoria) {
-                document.getElementById('tituloFinal').textContent = '🎉🏆🏅 ¡VICTORIA!'💎🤖🔩;
-                document.getElementById('detalleFinal').textContent = 'Derrotaste al Emperador Marciano';
+                document.getElementById('tituloFinal').textContent = '🎉 ¡VICTORIA!';
+                document.getElementById('detalleFinal').textContent = `Derrotaste al Emperador Marciano · Puntos: ${puntos}`;
             } else {
-                document.getElementById('tituloFinal').textContent = '💥 GAME OVER 🫪';
-                document.getElementById('detalleFinal').textContent = 'Inténtalo de nuevo';
+                document.getElementById('tituloFinal').textContent = '💥 GAME OVER';
+                document.getElementById('detalleFinal').textContent = 'El Jefe Marciano te venció. ¡Inténtalo de nuevo!';
             }
             overlay.classList.add('activo');
         }
@@ -219,7 +223,7 @@
             nave.x = 80;
             nave.y = canvas.height / 2;
             nave.invulnerable = 0;
-            
+
             document.getElementById('puntos').textContent = '0';
             document.getElementById('vidas').textContent = '3';
             document.getElementById('mensaje').textContent = '¡Avanzá hacia la derecha!';
@@ -231,7 +235,7 @@
         function actualizar() {
             if (estado === 'victoria' || estado === 'derrota') return;
 
-            if (teclas['ArrowUp'] && nave.y > 30) nave.y -= nave.vel;
+            if (teclas['ArrowUp'] && nave.y > 45) nave.y -= nave.vel;
             if (teclas['ArrowDown'] && nave.y < canvas.height - nave.h - 30) nave.y += nave.vel;
             if (teclas['ArrowLeft'] && nave.x > 10) nave.x -= nave.vel;
             if (teclas['ArrowRight'] && nave.x < canvas.width / 2) nave.x += nave.vel;
@@ -253,19 +257,19 @@
                 }
                 if (distancia >= META) {
                     estado = 'jefe';
-                    crearJefe(🤖);
+                    crearJefe();
                 }
             }
 
             if (estado === 'jefe' && jefe) {
                 jefe.y += jefe.direccion * 2;
-                if (jefe.y < 40 || jefe.y + jefe.h > canvas.height - 40) jefe.direccion *= -1;
+                if (jefe.y < 80 || jefe.y + jefe.h > canvas.height - 40) jefe.direccion *= -1;
                 if (Date.now() - jefe.ultimoDisparo > 1000) dispararJefe();
                 if (jefe.golpeado > 0) jefe.golpeado--;
             }
 
             balas = balas.filter(b => { b.x += b.vel; return b.x < canvas.width; });
-            balasJefe = balasJefe.filter(b => { b.y += b.vel; return b.y < canvas.height; });
+            balasJefe = balasJefe.filter(b => { b.x -= b.vel; return b.x + b.w > 0; });
 
             if (jefe) {
                 balas.forEach((b, i) => {
@@ -276,10 +280,10 @@
                         jefe.golpeado = 8;
                         puntos += 10;
                         document.getElementById('puntos').textContent = puntos;
-                        
+
                         const pct = Math.max(0, jefe.vida / jefe.vidaMax * 100);
                         document.getElementById('barraJefe').style.width = pct + '%';
-                        
+
                         if (jefe.vida <= 0) {
                             jefe = null;
                             mostrarFinal(true);
@@ -302,6 +306,62 @@
             }
         }
 
+        function dibujarMarciano(x, y, w, h, golpeado) {
+            const cx = x + w / 2;
+            const cy = y + h / 2;
+            const colorCuerpo = golpeado ? '#ffffff' : '#22c55e';
+            const colorDetalle = golpeado ? '#111111' : '#a855f7';
+
+            // Antenas marcianas
+            ctx.strokeStyle = colorCuerpo;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 18, y + 12);
+            ctx.lineTo(cx - 34, y - 14);
+            ctx.moveTo(cx + 18, y + 12);
+            ctx.lineTo(cx + 34, y - 14);
+            ctx.stroke();
+
+            ctx.fillStyle = golpeado ? '#ffffff' : '#facc15';
+            ctx.beginPath();
+            ctx.arc(cx - 34, y - 16, 7, 0, Math.PI * 2);
+            ctx.arc(cx + 34, y - 16, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cabeza / cuerpo del marciano
+            ctx.fillStyle = colorCuerpo;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, w * 0.48, h * 0.44, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Casco / corona imperial
+            ctx.fillStyle = colorDetalle;
+            ctx.beginPath();
+            ctx.ellipse(cx, y + 18, w * 0.34, h * 0.14, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ojos grandes de marciano
+            ctx.fillStyle = golpeado ? '#111111' : '#090d16';
+            ctx.beginPath();
+            ctx.ellipse(cx - 22, cy - 4, 13, 17, -0.2, 0, Math.PI * 2);
+            ctx.ellipse(cx + 14, cy - 4, 13, 17, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Brillo en los ojos
+            ctx.fillStyle = golpeado ? '#ffffff' : '#ef4444';
+            ctx.beginPath();
+            ctx.arc(cx - 24, cy - 7, 5, 0, Math.PI * 2);
+            ctx.arc(cx + 12, cy - 7, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Boca
+            ctx.strokeStyle = golpeado ? '#111111' : '#090d16';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(cx - 4, cy + 24, 16, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+        }
+
         function dibujar() {
             ctx.fillStyle = '#040611';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -315,30 +375,33 @@
             });
             ctx.globalAlpha = 1;
 
+            // Balas del jugador
             ctx.fillStyle = '#ffeb3b';
             balas.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
 
+            // Balas del jefe marciano
             ctx.fillStyle = '#ff5252';
             balasJefe.forEach(b => {
                 ctx.beginPath();
-                ctx.arc(b.x + b.w/2, b.y + b.h/2, b.w/2, 0, Math.PI * 2);
+                ctx.arc(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h) / 2, 0, Math.PI * 2);
                 ctx.fill();
             });
 
+            // Nave del jugador
             if (nave.invulnerable === 0 || Math.floor(Date.now() / 100) % 2 === 0) {
                 const cx = nave.x + nave.w / 2;
                 const cy = nave.y + nave.h / 2;
-                
+
                 ctx.fillStyle = '#80deea';
                 ctx.beginPath();
                 ctx.arc(cx, cy - 5, nave.w * 0.22, Math.PI, 0);
                 ctx.fill();
-                
+
                 ctx.fillStyle = '#4fc3f7';
                 ctx.beginPath();
                 ctx.ellipse(cx, cy + 2, nave.w * 0.5, nave.h * 0.3, 0, 0, Math.PI * 2);
                 ctx.fill();
-                
+
                 const luces = ['#ffeb3b', '#69f0ae', '#ff5252'];
                 for (let i = -1; i <= 1; i++) {
                     ctx.fillStyle = luces[i + 1];
@@ -349,25 +412,7 @@
             }
 
             if (jefe) {
-                const cx = jefe.x + jefe.w / 2;
-                const cy = jefe.y + jefe.h / 2;
-                const golpeado = jefe.golpeado > 0;
-                
-                ctx.fillStyle = golpeado ? '#ffffff' : '#7b1fa2';
-                ctx.beginPath();
-                ctx.🤖👹(cx, cy, jefe.w * 0.5, jefe.h * 0.45, 0, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.fillStyle = golpeado ? '#111' : '#ffeb3b';
-                ctx.beginPath();
-                ctx.arc(cx - 22, cy - 12, 9, 0, Math.PI * 2);
-                ctx.arc(cx + 12, cy - 12, 9, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.fillStyle = '#333';
-                ctx.fillRect(cx - 25, cy + 10, 50, 8);
-                ctx.fillStyle = '#ff5252';
-                ctx.fillRect(cx - 25, cy + 10, 50 * (jefe.vida / jefe.vidaMax), 8);
+                dibujarMarciano(jefe.x, jefe.y, jefe.w, jefe.h, jefe.golpeado > 0);
             }
         }
 
