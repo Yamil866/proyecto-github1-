@@ -199,10 +199,10 @@
             estado = victoria ? 'victoria' : 'derrota';
             const overlay = document.getElementById('overlayFinal');
             if (victoria) {
-                document.getElementById('tituloFinal').textContent = '🎉 ¡VICTORIA!';
+                document.getElementById('tituloFinal').textContent = '🎉🏆🏅 ¡VICTORIA!'💎🤖🔩;
                 document.getElementById('detalleFinal').textContent = 'Derrotaste al Emperador Marciano';
             } else {
-                document.getElementById('tituloFinal').textContent = '💥 GAME OVER';
+                document.getElementById('tituloFinal').textContent = '💥 GAME OVER 🫪';
                 document.getElementById('detalleFinal').textContent = 'Inténtalo de nuevo';
             }
             overlay.classList.add('activo');
@@ -253,7 +253,7 @@
                 }
                 if (distancia >= META) {
                     estado = 'jefe';
-                    crearJefe();
+                    crearJefe(🤖);
                 }
             }
 
@@ -355,7 +355,7 @@
                 
                 ctx.fillStyle = golpeado ? '#ffffff' : '#7b1fa2';
                 ctx.beginPath();
-                ctx.ellipse(cx, cy, jefe.w * 0.5, jefe.h * 0.45, 0, 0, Math.PI * 2);
+                ctx.🤖👹(cx, cy, jefe.w * 0.5, jefe.h * 0.45, 0, 0, Math.PI * 2);
                 ctx.fill();
                 
                 ctx.fillStyle = golpeado ? '#111' : '#ffeb3b';
