@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🗺️ Mapa Galáctico</title>
+    <title>🗺️ Mapa del Sistema Solar</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
-            background: radial-gradient(circle at top, #141442 0%, #07071a 75%);
+            background: radial-gradient(circle at top, #101638 0%, #050714 78%);
             min-height: 100vh;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             color: #f4f6ff;
@@ -86,32 +86,118 @@
             width: 100%;
             height: 100%;
             background:
-                radial-gradient(circle at 50% 50%, rgba(92, 124, 250, 0.16) 0%, rgba(26, 26, 78, 0.45) 42%, rgba(7, 7, 26, 0.92) 76%);
+                radial-gradient(circle at 50% 50%, rgba(255, 193, 7, 0.14) 0%, rgba(22, 34, 82, 0.52) 45%, rgba(5, 7, 20, 0.96) 82%);
             border-radius: 50%;
             border: 2px solid rgba(130, 160, 255, 0.35);
             box-shadow:
-                inset 0 0 60px rgba(80, 130, 255, 0.14),
-                0 0 40px rgba(0, 0, 0, 0.65);
+                inset 0 0 65px rgba(255, 180, 50, 0.12),
+                0 0 40px rgba(0, 0, 0, 0.75);
             overflow: hidden;
         }
-        /* Anillos orbitales decorativos */
-        .anillo {
+
+        /* Capa del Sistema Solar */
+        .sistema-solar {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .sol {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 68px;
+            height: 68px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fff7b2 0%, #ffca28 45%, #ff6f00 85%, rgba(255, 111, 0, 0) 100%);
+            box-shadow:
+                0 0 28px rgba(255, 202, 40, 0.85),
+                0 0 65px rgba(255, 140, 0, 0.45);
+            animation: pulso-sol 4s ease-in-out infinite alternate;
+        }
+        @keyframes pulso-sol {
+            from { box-shadow: 0 0 24px rgba(255, 202, 40, 0.75), 0 0 55px rgba(255, 140, 0, 0.35); }
+            to { box-shadow: 0 0 36px rgba(255, 224, 90, 0.95), 0 0 80px rgba(255, 155, 0, 0.55); }
+        }
+
+        /* Órbitas y planetas decorativos */
+        .orbita {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             border-radius: 50%;
-            border: 1px dashed rgba(150, 180, 255, 0.14);
-            pointer-events: none;
+            border: 1px dashed rgba(175, 200, 255, 0.16);
         }
-        .anillo-1 { width: 36%; height: 36%; }
-        .anillo-2 { width: 64%; height: 64%; }
-        .anillo-3 { width: 88%; height: 88%; }
+        .orbita-1 { width: 22%; height: 30%; }
+        .orbita-2 { width: 38%; height: 52%; }
+        .orbita-3 { width: 56%; height: 74%; }
+        .orbita-4 { width: 74%; height: 90%; }
+        .orbita-5 { width: 90%; height: 97%; }
+
+        .planeta-orbitante {
+            position: absolute;
+            inset: 0;
+            animation: girar var(--vel, 35s) linear infinite;
+        }
+        @keyframes girar {
+            from { transform: rotate(var(--inicio, 0deg)); }
+            to { transform: rotate(calc(var(--inicio, 0deg) + 360deg)); }
+        }
+        .planeta {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            opacity: 0.78;
+        }
+        /* Mercurio */
+        .p-mercurio {
+            width: 7px; height: 7px;
+            background: radial-gradient(circle at 30% 30%, #cfd8dc, #78909c);
+        }
+        /* Venus */
+        .p-venus {
+            width: 11px; height: 11px;
+            background: radial-gradient(circle at 30% 30%, #fff3c4, #e6a15c);
+            box-shadow: 0 0 6px rgba(230, 161, 92, 0.4);
+        }
+        /* Tierra */
+        .p-tierra {
+            width: 13px; height: 13px;
+            background: radial-gradient(circle at 30% 30%, #81d4fa, #1e88e5 65%, #2e7d32 100%);
+            box-shadow: 0 0 8px rgba(100, 181, 246, 0.5);
+        }
+        /* Marte */
+        .p-marte {
+            width: 10px; height: 10px;
+            background: radial-gradient(circle at 30% 30%, #ff8a65, #c62828);
+            box-shadow: 0 0 6px rgba(239, 83, 80, 0.45);
+        }
+        /* Saturno */
+        .p-saturno {
+            width: 16px; height: 16px;
+            background: radial-gradient(circle at 30% 30%, #ffe082, #cfa052);
+        }
+        .p-saturno::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 28px;
+            height: 8px;
+            transform: translate(-50%, -50%) rotate(-18deg);
+            border: 2px solid rgba(255, 224, 130, 0.55);
+            border-radius: 50%;
+        }
 
         .estrellas {
             position: absolute;
             inset: 0;
             pointer-events: none;
+            z-index: 0;
         }
         .estrella {
             position: absolute;
@@ -126,14 +212,15 @@
 
         .conexion {
             position: absolute;
-            background: rgba(140, 165, 220, 0.22);
+            background: rgba(165, 190, 245, 0.28);
             height: 3px;
             transform-origin: left center;
             border-radius: 999px;
             transition: all 0.3s ease;
+            z-index: 1;
         }
         .conexion.disponible {
-            background: rgba(255, 235, 59, 0.45);
+            background: rgba(255, 235, 59, 0.52);
         }
         .conexion.completada {
             background: #4aff4a;
@@ -145,7 +232,7 @@
             width: 84px;
             height: 84px;
             transform: translate(-50%, -50%);
-            background: linear-gradient(145deg, #25285c, #141636);
+            background: linear-gradient(145deg, rgba(37, 40, 92, 0.92), rgba(20, 22, 54, 0.95));
             border: 2.5px solid #5c6bc0;
             border-radius: 50%;
             display: flex;
@@ -163,10 +250,10 @@
         }
         .nivel.disponible:not(.completado) {
             border-color: #90caf9;
-            box-shadow: 0 0 12px rgba(144, 202, 249, 0.22);
+            box-shadow: 0 0 12px rgba(144, 202, 249, 0.25);
         }
         .nivel.completado {
-            background: linear-gradient(145deg, #1f5c2b, #123318);
+            background: linear-gradient(145deg, rgba(31, 92, 43, 0.94), rgba(18, 51, 24, 0.96));
             border-color: #4aff4a;
             box-shadow: 0 0 16px rgba(74, 255, 74, 0.35);
         }
@@ -298,7 +385,7 @@
 <body>
     <div class="barra-superior">
         <a href="index.html" class="volver">← Volver al Hangar</a>
-        <h1>🌌 MAPA DE LA GALAXIA</h1>
+        <h1>☀️ MAPA DEL SISTEMA SOLAR</h1>
         <button class="btn-reset" id="btnReset" title="Borrar progreso guardado">Reiniciar</button>
     </div>
 
@@ -336,7 +423,6 @@
     </div>
 
     <script>
-        // Coordenadas pensadas sobre un lienzo lógico de 700x500
         const BASE_W = 700;
         const BASE_H = 500;
 
@@ -440,6 +526,42 @@
             };
         }
 
+        function crearSistemaSolar() {
+            const capa = document.createElement('div');
+            capa.className = 'sistema-solar';
+
+            const sol = document.createElement('div');
+            sol.className = 'sol';
+            capa.appendChild(sol);
+
+            const cuerpos = [
+                { orbita: 'orbita-1', planeta: 'p-mercurio', vel: '18s', inicio: '35deg' },
+                { orbita: 'orbita-2', planeta: 'p-venus',    vel: '28s', inicio: '120deg' },
+                { orbita: 'orbita-3', planeta: 'p-tierra',   vel: '40s', inicio: '215deg' },
+                { orbita: 'orbita-4', planeta: 'p-marte',    vel: '55s', inicio: '295deg' },
+                { orbita: 'orbita-5', planeta: 'p-saturno',  vel: '75s', inicio: '75deg' }
+            ];
+
+            cuerpos.forEach(c => {
+                const orb = document.createElement('div');
+                orb.className = `orbita ${c.orbita}`;
+
+                const rotador = document.createElement('div');
+                rotador.className = 'planeta-orbitante';
+                rotador.style.setProperty('--vel', c.vel);
+                rotador.style.setProperty('--inicio', c.inicio);
+
+                const pl = document.createElement('div');
+                pl.className = `planeta ${c.planeta}`;
+
+                rotador.appendChild(pl);
+                orb.appendChild(rotador);
+                capa.appendChild(orb);
+            });
+
+            return capa;
+        }
+
         function dibujarMapa() {
             const mapa = document.getElementById('mapa');
             const rect = mapa.getBoundingClientRect();
@@ -447,13 +569,6 @@
             const escalaY = (rect.height || BASE_H) / BASE_H;
 
             mapa.innerHTML = '';
-
-            // Anillos orbitales
-            ['anillo-1', 'anillo-2', 'anillo-3'].forEach(clase => {
-                const anillo = document.createElement('div');
-                anillo.className = `anillo ${clase}`;
-                mapa.appendChild(anillo);
-            });
 
             // Estrellas de fondo
             const contenedorEstrellas = document.createElement('div');
@@ -470,6 +585,9 @@
                 contenedorEstrellas.appendChild(estrella);
             }
             mapa.appendChild(contenedorEstrellas);
+
+            // Fondo del sistema solar (Sol, órbitas y planetas)
+            mapa.appendChild(crearSistemaSolar());
 
             // Conexiones escaladas al tamaño actual del mapa
             conexiones.forEach(([idxA, idxB]) => {
