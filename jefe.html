@@ -152,7 +152,7 @@
             };
             document.getElementById('barraJefe').style.width = '100%';
             document.getElementById('jefeHud').classList.add('activo');
-            document.getElementById('mensaje').textContent = '¡DERROTÁ AL JEFE MARCIANO!';
+            document.getElementById('mensaje').textContent = '¡DERROTÁ AL Villano!';
         }
 
         function conectarBoton(id, tecla) {
@@ -207,7 +207,7 @@
                 document.getElementById('detalleFinal').textContent = `Derrotaste al Emperador Marciano · Puntos: ${puntos}`;
             } else {
                 document.getElementById('tituloFinal').textContent = '💥 GAME OVER';
-                document.getElementById('detalleFinal').textContent = 'El Jefe Marciano te venció. ¡Inténtalo de nuevo!';
+                document.getElementById('detalleFinal').textContent = 'El Jefe Villano te venció. ¡Inténtalo de nuevo!';
             }
             overlay.classList.add('activo');
         }
@@ -309,8 +309,8 @@
         function dibujarMarciano(x, y, w, h, golpeado) {
             const cx = x + w / 2;
             const cy = y + h / 2;
-            const colorCuerpo = golpeado ? '#ffffff' : '#22c55e';
-            const colorDetalle = golpeado ? '#111111' : '#a855f7';
+            const colorCuerpo = golpeado ? '#ffffff' : '#22c55e';"👽";
+            const colorDetalle = golpeado ? '#111111' : '#a855f7';"👽",
 
             // Antenas marcianas
             ctx.strokeStyle = colorCuerpo;
@@ -331,8 +331,9 @@
             // Cabeza / cuerpo del marciano
             ctx.fillStyle = colorCuerpo;
             ctx.beginPath();
-            ctx.ellipse(cx, cy, w * 0.48, h * 0.44, 0, 0, Math.PI * 2);
+            ctx.ellipse;(cx, cy, w * 0.48, h * 0.44, 0, 0, Math.PI * 2);
             ctx.fill();
+           ctx."👽";
 
             // Casco / corona imperial
             ctx.fillStyle = colorDetalle;
@@ -380,7 +381,7 @@
             balas.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
 
             // Balas del jefe marciano
-            ctx.fillStyle = '#ff5252';
+            ctx.fillStyle = '🏀🏐🏈🏉⚽🥎⚾🎱🪀🎲';
             balasJefe.forEach(b => {
                 ctx.beginPath();
                 ctx.arc(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h) / 2, 0, Math.PI * 2);
