@@ -668,4 +668,455 @@
         dibujarMapa();
     </script>
 </body>
+</html>        function crearEstrellas() {
+            const capa = document.createElement('div');
+            capa.className = 'estrellas';
+            for (let i = 0; i < 65; i++) {
+                const est = document.createElement('div');
+                est.className = 'estrella';
+                const tam = Math.random() * 2.2 + 1;
+                est.style.width = `${tam}px`;
+                est.style.height = `${tam}px`;
+                est.style.left = `${Math.random() * 100}%`;
+                est.style.top = `${Math.random() * 100}%`;
+                est.style.setProperty('--dur', `${(Math.random() * 3 + 1.8).toFixed(1)}s`);
+                capa.appendChild(est);
+            }
+            return capa;
+        }
+
+        function dibujarMapa() {
+            const mapa = document.getElementById('mapa');
+            const rect = mapa.getBoundingClientRect();
+            const escalaX = (rect.width || BASE_W) / BASE_W;
+            const escalaY = (rect.height || BASE_H) / BASE_H;
+
+            mapa.innerHTML = '';
+            mapa.appendChild(crearEstrellas());
+            mapa.appendChild(crearSistemaSolar());
+
+            // Dibujar conexiones entre nodos
+            conexiones.forEach(([idxA, idxB]) => {
+                const a = misiones[idxA];
+                const b = misiones[idxB];
+
+                const x1 = a.x * escalaX;
+                const y1 = a.y * escalaY;
+                const x2 = b.x * escalaX;
+                const y2 = b.y * escalaY;
+
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const distancia = Math.hypot(dx, dy);
+                const angulo = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                const linea = document.createElement('div');
+                linea.className = 'conexion';
+
+                const aComp = completadas.includes(a.id);
+                const bComp = completadas.includes(b.id);
+
+                if (aComp && bComp) {
+                    linea.classList.add('completada');
+                } else if (aComp || bComp) {
+                    linea.classList.add('disponible');
+                }
+
+                linea.style.width = `${distancia}px`;
+                linea.style.left = `${x1}px`;
+                linea.style.top = `${y1}px`;
+                linea.style.transform = `rotate(${angulo}deg)`;
+                mapa.appendChild(linea);
+            });
+
+            // Dibujar nodos de misión
+            misiones.forEach(m => {
+                const nodo = document.createElement('div');
+                nodo.className = 'nivel';
+
+                if (completadas.includes(m.id)) nodo.classList.add('completado');
+                if (esMisionDisponible(m)) nodo.classList.add('disponible');
+                if (m.id === misionSeleccionadaId) nodo.classList.add('seleccionado');
+
+                nodo.style.left = `${m.x * escalaX}px`;
+                nodo.style.top = `${m.y * escalaY}px`;
+
+                nodo.innerHTML = `
+                    <span class="bandera">🚩</span>
+                    <span class="numero">${m.id}</span>
+                    <span class="etiqueta">${m.nombre}</span>
+                `;
+
+                nodo.addEventListener('click', () => {
+                    misionSeleccionadaId = m.id;
+                    dibujarMapa();
+                });
+
+                nodo.addEventListener('dblclick', () => {
+                    window.location.href = m.enlace;
+                });
+
+                mapa.appendChild(nodo);
+            });
+
+            // Actualizar barra y texto de progreso
+            const total = misiones.length;
+            const cant = completadas.length;
+            document.getElementById('progreso').textContent = `Misiones completadas: ${cant} / ${total}`;
+            document.getElementById('barraRelleno').style.width = `${(cant / total) * 100}%`;
+
+            actualizarPanel();
+        }
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            if (confirm('¿Seguro que deseas reiniciar todo tu progreso?')) {
+                completadas = [];
+                guardarProgreso();
+                dibujarMapa();
+            }
+        });
+
+        window.addEventListener('resize', dibujarMapa);
+        dibujarMapa();
+    </script>
+</body>
+</html>        function crearEstrellas() {
+            const capa = document.createElement('div');
+            capa.className = 'estrellas';
+            for (let i = 0; i < 65; i++) {
+                const est = document.createElement('div');
+                est.className = 'estrella';
+                const tam = Math.random() * 2.2 + 1;
+                est.style.width = `${tam}px`;
+                est.style.height = `${tam}px`;
+                est.style.left = `${Math.random() * 100}%`;
+                est.style.top = `${Math.random() * 100}%`;
+                est.style.setProperty('--dur', `${(Math.random() * 3 + 1.8).toFixed(1)}s`);
+                capa.appendChild(est);
+            }
+            return capa;
+        }
+
+        function dibujarMapa() {
+            const mapa = document.getElementById('mapa');
+            const rect = mapa.getBoundingClientRect();
+            const escalaX = (rect.width || BASE_W) / BASE_W;
+            const escalaY = (rect.height || BASE_H) / BASE_H;
+
+            mapa.innerHTML = '';
+            mapa.appendChild(crearEstrellas());
+            mapa.appendChild(crearSistemaSolar());
+
+            // Dibujar conexiones entre nodos
+            conexiones.forEach(([idxA, idxB]) => {
+                const a = misiones[idxA];
+                const b = misiones[idxB];
+
+                const x1 = a.x * escalaX;
+                const y1 = a.y * escalaY;
+                const x2 = b.x * escalaX;
+                const y2 = b.y * escalaY;
+
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const distancia = Math.hypot(dx, dy);
+                const angulo = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                const linea = document.createElement('div');
+                linea.className = 'conexion';
+
+                const aComp = completadas.includes(a.id);
+                const bComp = completadas.includes(b.id);
+
+                if (aComp && bComp) {
+                    linea.classList.add('completada');
+                } else if (aComp || bComp) {
+                    linea.classList.add('disponible');
+                }
+
+                linea.style.width = `${distancia}px`;
+                linea.style.left = `${x1}px`;
+                linea.style.top = `${y1}px`;
+                linea.style.transform = `rotate(${angulo}deg)`;
+                mapa.appendChild(linea);
+            });
+
+            // Dibujar nodos de misión
+            misiones.forEach(m => {
+                const nodo = document.createElement('div');
+                nodo.className = 'nivel';
+
+                if (completadas.includes(m.id)) nodo.classList.add('completado');
+                if (esMisionDisponible(m)) nodo.classList.add('disponible');
+                if (m.id === misionSeleccionadaId) nodo.classList.add('seleccionado');
+
+                nodo.style.left = `${m.x * escalaX}px`;
+                nodo.style.top = `${m.y * escalaY}px`;
+
+                nodo.innerHTML = `
+                    <span class="bandera">🚩</span>
+                    <span class="numero">${m.id}</span>
+                    <span class="etiqueta">${m.nombre}</span>
+                `;
+
+                nodo.addEventListener('click', () => {
+                    misionSeleccionadaId = m.id;
+                    dibujarMapa();
+                });
+
+                nodo.addEventListener('dblclick', () => {
+                    window.location.href = m.enlace;
+                });
+
+                mapa.appendChild(nodo);
+            });
+
+            // Actualizar barra y texto de progreso
+            const total = misiones.length;
+            const cant = completadas.length;
+            document.getElementById('progreso').textContent = `Misiones completadas: ${cant} / ${total}`;
+            document.getElementById('barraRelleno').style.width = `${(cant / total) * 100}%`;
+
+            actualizarPanel();
+        }
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            if (confirm('¿Seguro que deseas reiniciar todo tu progreso?')) {
+                completadas = [];
+                guardarProgreso();
+                dibujarMapa();
+            }
+        });
+
+        window.addEventListener('resize', dibujarMapa);
+        dibujarMapa();
+    </script>
+</body>
 </html>
+        function crearEstrellas() {
+            const capa = document.createElement('div');
+            capa.className = 'estrellas';
+            for (let i = 0; i < 65; i++) {
+                const est = document.createElement('div');
+                est.className = 'estrella';
+                const tam = Math.random() * 2.2 + 1;
+                est.style.width = `${tam}px`;
+                est.style.height = `${tam}px`;
+                est.style.left = `${Math.random() * 100}%`;
+                est.style.top = `${Math.random() * 100}%`;
+                est.style.setProperty('--dur', `${(Math.random() * 3 + 1.8).toFixed(1)}s`);
+                capa.appendChild(est);
+            }
+            return capa;
+        }
+
+        function dibujarMapa() {
+            const mapa = document.getElementById('mapa');
+            const rect = mapa.getBoundingClientRect();
+            const escalaX = (rect.width || BASE_W) / BASE_W;
+            const escalaY = (rect.height || BASE_H) / BASE_H;
+
+            mapa.innerHTML = '';
+            mapa.appendChild(crearEstrellas());
+            mapa.appendChild(crearSistemaSolar());
+
+            // Dibujar conexiones entre nodos
+            conexiones.forEach(([idxA, idxB]) => {
+                const a = misiones[idxA];
+                const b = misiones[idxB];
+
+                const x1 = a.x * escalaX;
+                const y1 = a.y * escalaY;
+                const x2 = b.x * escalaX;
+                const y2 = b.y * escalaY;
+
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const distancia = Math.hypot(dx, dy);
+                const angulo = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                const linea = document.createElement('div');
+                linea.className = 'conexion';
+
+                const aComp = completadas.includes(a.id);
+                const bComp = completadas.includes(b.id);
+
+                if (aComp && bComp) {
+                    linea.classList.add('completada');
+                } else if (aComp || bComp) {
+                    linea.classList.add('disponible');
+                }
+
+                linea.style.width = `${distancia}px`;
+                linea.style.left = `${x1}px`;
+                linea.style.top = `${y1}px`;
+                linea.style.transform = `rotate(${angulo}deg)`;
+                mapa.appendChild(linea);
+            });
+
+            // Dibujar nodos de misión
+            misiones.forEach(m => {
+                const nodo = document.createElement('div');
+                nodo.className = 'nivel';
+
+                if (completadas.includes(m.id)) nodo.classList.add('completado');
+                if (esMisionDisponible(m)) nodo.classList.add('disponible');
+                if (m.id === misionSeleccionadaId) nodo.classList.add('seleccionado');
+
+                nodo.style.left = `${m.x * escalaX}px`;
+                nodo.style.top = `${m.y * escalaY}px`;
+
+                nodo.innerHTML = `
+                    <span class="bandera">🚩</span>
+                    <span class="numero">${m.id}</span>
+                    <span class="etiqueta">${m.nombre}</span>
+                `;
+
+                nodo.addEventListener('click', () => {
+                    misionSeleccionadaId = m.id;
+                    dibujarMapa();
+                });
+
+                nodo.addEventListener('dblclick', () => {
+                    window.location.href = m.enlace;
+                });
+
+                mapa.appendChild(nodo);
+            });
+
+            // Actualizar barra y texto de progreso
+            const total = misiones.length;
+            const cant = completadas.length;
+            document.getElementById('progreso').textContent = `Misiones completadas: ${cant} / ${total}`;
+            document.getElementById('barraRelleno').style.width = `${(cant / total) * 100}%`;
+
+            actualizarPanel();
+        }
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            if (confirm('¿Seguro que deseas reiniciar todo tu progreso?')) {
+                completadas = [];
+                guardarProgreso();
+                dibujarMapa();
+            }
+        });
+
+        window.addEventListener('resize', dibujarMapa);
+        dibujarMapa();
+    </script>
+</body>        function crearEstrellas() {
+            const capa = document.createElement('div');
+            capa.className = 'estrellas';
+            for (let i = 0; i < 65; i++) {
+                const est = document.createElement('div');
+                est.className = 'estrella';
+                const tam = Math.random() * 2.2 + 1;
+                est.style.width = `${tam}px`;
+                est.style.height = `${tam}px`;
+                est.style.left = `${Math.random() * 100}%`;
+                est.style.top = `${Math.random() * 100}%`;
+                est.style.setProperty('--dur', `${(Math.random() * 3 + 1.8).toFixed(1)}s`);
+                capa.appendChild(est);
+            }
+            return capa;
+        }
+
+        function dibujarMapa() {
+            const mapa = document.getElementById('mapa');
+            const rect = mapa.getBoundingClientRect();
+            const escalaX = (rect.width || BASE_W) / BASE_W;
+            const escalaY = (rect.height || BASE_H) / BASE_H;
+
+            mapa.innerHTML = '';
+            mapa.appendChild(crearEstrellas());
+            mapa.appendChild(crearSistemaSolar());
+
+            // Dibujar conexiones entre nodos
+            conexiones.forEach(([idxA, idxB]) => {
+                const a = misiones[idxA];
+                const b = misiones[idxB];
+
+                const x1 = a.x * escalaX;
+                const y1 = a.y * escalaY;
+                const x2 = b.x * escalaX;
+                const y2 = b.y * escalaY;
+
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const distancia = Math.hypot(dx, dy);
+                const angulo = Math.atan2(dy, dx) * (180 / Math.PI);
+
+                const linea = document.createElement('div');
+                linea.className = 'conexion';
+
+                const aComp = completadas.includes(a.id);
+                const bComp = completadas.includes(b.id);
+
+                if (aComp && bComp) {
+                    linea.classList.add('completada');
+                } else if (aComp || bComp) {
+                    linea.classList.add('disponible');
+                }
+
+                linea.style.width = `${distancia}px`;
+                linea.style.left = `${x1}px`;
+                linea.style.top = `${y1}px`;
+                linea.style.transform = `rotate(${angulo}deg)`;
+                mapa.appendChild(linea);
+            });
+
+            // Dibujar nodos de misión
+            misiones.forEach(m => {
+                const nodo = document.createElement('div');
+                nodo.className = 'nivel';
+
+                if (completadas.includes(m.id)) nodo.classList.add('completado');
+                if (esMisionDisponible(m)) nodo.classList.add('disponible');
+                if (m.id === misionSeleccionadaId) nodo.classList.add('seleccionado');
+
+                nodo.style.left = `${m.x * escalaX}px`;
+                nodo.style.top = `${m.y * escalaY}px`;
+
+                nodo.innerHTML = `
+                    <span class="bandera">🚩</span>
+                    <span class="numero">${m.id}</span>
+                    <span class="etiqueta">${m.nombre}</span>
+                `;
+
+                nodo.addEventListener('click', () => {
+                    misionSeleccionadaId = m.id;
+                    dibujarMapa();
+                });
+
+                nodo.addEventListener('dblclick', () => {
+                    window.location.href = m.enlace;
+                });
+
+                mapa.appendChild(nodo);
+            });
+
+            // Actualizar barra y texto de progreso
+            const total = misiones.length;
+            const cant = completadas.length;
+            document.getElementById('progreso').textContent = `Misiones completadas: ${cant} / ${total}`;
+            document.getElementById('barraRelleno').style.width = `${(cant / total) * 100}%`;
+
+            actualizarPanel();
+        }
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+            if (confirm('¿Seguro que deseas reiniciar todo tu progreso?')) {
+                completadas = [];
+                guardarProgreso();
+                dibujarMapa();
+            }
+        });
+
+        window.addEventListener('resize', dibujarMapa);
+        dibujarMapa();
+    </script>
+</body>
+</html>
+
+</html>
+
