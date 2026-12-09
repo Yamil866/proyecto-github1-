@@ -3,29 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>👾 Misión Final — Jefe Marciano</title>
+    <title>👾 Misión Final — Jefe Marciano Roblox</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #040611; overflow: hidden; font-family: Arial, sans-serif; }
-        canvas { display: block; background: #040611; }
+        body { background: #03040c; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; }
+        canvas { display: block; background: #03040c; }
 
         .ui {
             position: absolute; top: 12px; left: 15px;
             color: white; z-index: 10; font-size: 15px; font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
         }
         .ui span { margin-right: 12px; }
 
         .jefe-hud {
             position: absolute; top: 50px; left: 50%; transform: translateX(-50%);
-            width: 300px; background: rgba(0,0,0,0.7); padding: 8px 12px; border-radius: 8px;
-            border: 1px solid #f87171; z-index: 10; display: none;
+            width: 300px; background: rgba(10, 15, 30, 0.8); padding: 8px 12px; border-radius: 8px;
+            border: 2px solid #f87171; z-index: 10; display: none;
         }
         .jefe-hud.activo { display: block; }
-        .jefe-nombre { color: #fca5a5; font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 5px; }
-        .jefe-barra { height: 12px; background: #333; border-radius: 6px; overflow: hidden; }
+        .jefe-nombre { color: #fca5a5; font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 5px; letter-spacing: 1px; }
+        .jefe-barra { height: 12px; background: #1e293b; border-radius: 6px; overflow: hidden; }
         .jefe-vida { height: 100%; width: 100%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width 0.2s; }
 
-        .volver { position: absolute; top: 12px; right: 15px; color: #aaa; text-decoration: none; font-size: 15px; z-index: 10; }
+        .top-derecha {
+            position: absolute; top: 12px; right: 15px; z-index: 10;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .btn-audio {
+            background: rgba(15, 23, 42, 0.8); color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 8px;
+            padding: 5px 10px; font-size: 13px; font-weight: bold; cursor: pointer;
+        }
+        .btn-audio:hover { border-color: #38bdf8; color: #38bdf8; }
+        .volver { color: #cbd5e1; text-decoration: none; font-size: 15px; }
 
         .controles {
             position: absolute; bottom: 25px; left: 25px; z-index: 10;
@@ -33,46 +44,72 @@
         }
         .btn-dir {
             width: 70px; height: 70px; border-radius: 50%;
-            background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.28);
             color: white; font-size: 22px; display: flex; align-items: center; justify-content: center;
             touch-action: manipulation; user-select: none;
         }
         .btn-disparo {
             position: absolute; bottom: 35px; right: 30px;
             width: 85px; height: 85px; border-radius: 50%;
-            background: rgba(255, 235, 59, 0.7); border: 3px solid #fff59d;
-            color: #000; font-size: 24px; font-weight: bold;
+            background: rgba(56, 189, 248, 0.75); border: 3px solid #bae6fd;
+            color: #000; font-size: 26px; font-weight: bold;
             display: flex; align-items: center; justify-content: center;
             touch-action: manipulation; user-select: none; z-index: 10;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
         }
 
         .overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-            display: none; align-items: center; justify-content: center; z-index: 20;
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
+            display: none; align-items: center; justify-content: center; z-index: 20; padding: 20px;
         }
         .overlay.activo { display: flex; }
         .modal {
-            background: #111c33; border: 2px solid #7dd3fc; border-radius: 15px;
-            padding: 25px; text-align: center; color: white;
+            max-width: 420px; width: 100%;
+            background: #0f172a; border: 2px solid #38bdf8; border-radius: 18px;
+            padding: 28px 24px; text-align: center; color: white;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.35);
+            transition: border-color 0.25s, box-shadow 0.25s;
         }
-        .modal h2 { margin-bottom: 10px; color: #7dd3fc; }
+        .modal.victoria {
+            border-color: #facc15;
+            box-shadow: 0 0 35px rgba(250, 204, 21, 0.45);
+        }
+        .modal.derrota {
+            border-color: #ef4444;
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.45);
+        }
+        .modal h2 { margin-bottom: 10px; font-size: 26px; letter-spacing: 0.5px; }
+        .modal.victoria h2 { color: #fde047; }
+        .modal.derrota h2 { color: #f87171; }
+        .subtitulo-final { font-size: 16px; color: #e2e8f0; margin-bottom: 16px; line-height: 1.4; }
+        .stats-final {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 12px; padding: 12px 16px; margin-bottom: 18px;
+            display: flex; justify-content: space-around; font-size: 15px; font-weight: bold;
+        }
         .btn-reiniciar {
-            background: #22c55e; color: white; border: none; padding: 10px 20px;
-            font-size: 16px; border-radius: 8px; cursor: pointer; margin-top: 15px;
+            background: #22c55e; color: white; border: none; padding: 12px 24px;
+            font-size: 16px; font-weight: bold; border-radius: 10px; cursor: pointer;
+            box-shadow: 0 4px 14px rgba(34, 197, 94, 0.35);
         }
+        .btn-reiniciar:hover { filter: brightness(1.08); }
     </style>
 </head>
 <body>
-    <a href="index.html" class="volver">← Volver</a>
+    <div class="top-derecha">
+        <button class="btn-audio" id="btnAudio">🔊 Sonido ON</button>
+        <a href="index.html" class="volver">← Volver</a>
+    </div>
 
     <div class="ui">
         <span>Puntos: <span id="puntos">0</span></span>
         <span>❤️ Vidas: <span id="vidas">3</span></span>
-        <span id="mensaje">¡Avanzá hacia la derecha!</span>
+        <span id="mensaje">¡Avanzá por el espacio!</span>
     </div>
 
     <div class="jefe-hud" id="jefeHud">
-        <div class="jefe-nombre">👾 EMPERADOR MARCIANO</div>
+        <div class="jefe-nombre">👾 EMPERADOR BLOX MARCIANO</div>
         <div class="jefe-barra"><div class="jefe-vida" id="barraJefe"></div></div>
     </div>
 
@@ -86,17 +123,216 @@
         <div class="btn-dir" id="btnAbajo">⬇️</div>
         <div class="btn-dir" id="btnDerecha">➡️</div>
     </div>
-    <div class="btn-disparo" id="btnDisparo">🔫</div>
+    <div class="btn-disparo" id="btnDisparo">⚡</div>
 
     <div class="overlay" id="overlayFinal">
-        <div class="modal">
+        <div class="modal" id="modalFinal">
             <h2 id="tituloFinal">¡MISIÓN COMPLETA!</h2>
-            <p id="detalleFinal">¡Derrotaste al Jefe Marciano!</p>
+            <p class="subtitulo-final" id="detalleFinal">¡Derrotaste al Jefe Marciano!</p>
+            <div class="stats-final" id="statsFinal">
+                <span>⭐ Puntos: 0</span>
+                <span>❤️ Vidas: 0</span>
+            </div>
             <button class="btn-reiniciar" id="btnReiniciar">Jugar de nuevo</button>
         </div>
     </div>
 
     <script>
+        // --- MOTOR DE AUDIO (Web Audio API) ---
+        const audio = {
+            ctx: null,
+            silenciado: false,
+            timerMusica: null,
+            paso: 0,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                if (!this.timerMusica && !this.silenciado) {
+                    this.iniciarMusica();
+                }
+            },
+
+            toggleMute() {
+                this.silenciado = !this.silenciado;
+                const btn = document.getElementById('btnAudio');
+                if (this.silenciado) {
+                    btn.textContent = '🔇 Silenciado';
+                    this.detenerMusica();
+                } else {
+                    btn.textContent = '🔊 Sonido ON';
+                    this.init();
+                    this.iniciarMusica();
+                }
+            },
+
+            iniciarMusica() {
+                this.detenerMusica();
+                if (this.silenciado || !this.ctx) return;
+
+                const notasAvance = [110, 146.83, 164.81, 220, 196, 164.81, 146.83, 130.81];
+                const notasJefe = [110, 116.54, 130.81, 164.81, 155.56, 130.81, 116.54, 146.83];
+
+                const tick = () => {
+                    if (this.silenciado || !this.ctx || estado === 'victoria' || estado === 'derrota') return;
+                    const ahora = this.ctx.currentTime;
+                    const enJefe = estado === 'jefe';
+                    const escala = enJefe ? notasJefe : notasAvance;
+                    const freq = escala[this.paso % escala.length];
+
+                    // Bajo rítmico
+                    const oscBajo = this.ctx.createOscillator();
+                    const gainBajo = this.ctx.createGain();
+                    oscBajo.type = enJefe ? 'sawtooth' : 'triangle';
+                    oscBajo.frequency.setValueAtTime(freq * 0.5, ahora);
+                    gainBajo.gain.setValueAtTime(0.001, ahora);
+                    gainBajo.gain.linearRampToValueAtTime(enJefe ? 0.055 : 0.04, ahora + 0.02);
+                    gainBajo.gain.exponentialRampToValueAtTime(0.001, ahora + 0.22);
+                    oscBajo.connect(gainBajo);
+                    gainBajo.connect(this.ctx.destination);
+                    oscBajo.start(ahora);
+                    oscBajo.stop(ahora + 0.23);
+
+                    // Arpegio espacial
+                    if (this.paso % 2 === 0) {
+                        const oscLead = this.ctx.createOscillator();
+                        const gainLead = this.ctx.createGain();
+                        oscLead.type = 'sine';
+                        oscLead.frequency.setValueAtTime(freq * 2, ahora);
+                        gainLead.gain.setValueAtTime(0.001, ahora);
+                        gainLead.gain.linearRampToValueAtTime(0.025, ahora + 0.03);
+                        gainLead.gain.exponentialRampToValueAtTime(0.001, ahora + 0.35);
+                        oscLead.connect(gainLead);
+                        gainLead.connect(this.ctx.destination);
+                        oscLead.start(ahora);
+                        oscLead.stop(ahora + 0.36);
+                    }
+
+                    this.paso++;
+                };
+
+                tick();
+                this.timerMusica = setInterval(tick, 240);
+            },
+
+            detenerMusica() {
+                if (this.timerMusica) {
+                    clearInterval(this.timerMusica);
+                    this.timerMusica = null;
+                }
+            },
+
+            laserJugador() {
+                if (this.silenciado || !this.ctx) return;
+                const ahora = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(920, ahora);
+                osc.frequency.exponentialRampToValueAtTime(220, ahora + 0.11);
+                gain.gain.setValueAtTime(0.08, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.11);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(ahora);
+                osc.stop(ahora + 0.12);
+            },
+
+            laserJefe() {
+                if (this.silenciado || !this.ctx) return;
+                const ahora = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(340, ahora);
+                osc.frequency.exponentialRampToValueAtTime(95, ahora + 0.18);
+                gain.gain.setValueAtTime(0.06, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(ahora);
+                osc.stop(ahora + 0.19);
+            },
+
+            impactoJefe() {
+                if (this.silenciado || !this.ctx) return;
+                const ahora = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(260, ahora);
+                osc.frequency.exponentialRampToValueAtTime(75, ahora + 0.08);
+                gain.gain.setValueAtTime(0.09, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.08);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(ahora);
+                osc.stop(ahora + 0.09);
+            },
+
+            danoJugador() {
+                if (this.silenciado || !this.ctx) return;
+                const ahora = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, ahora);
+                osc.frequency.linearRampToValueAtTime(48, ahora + 0.28);
+                gain.gain.setValueAtTime(0.14, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.28);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(ahora);
+                osc.stop(ahora + 0.29);
+            },
+
+            alertaJefe() {
+                if (this.silenciado || !this.ctx) return;
+                const notas = [220, 277.18, 329.63, 440];
+                notas.forEach((freq, idx) => {
+                    const inicio = this.ctx.currentTime + idx * 0.1;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(freq, inicio);
+                    gain.gain.setValueAtTime(0.06, inicio);
+                    gain.gain.exponentialRampToValueAtTime(0.001, inicio + 0.14);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(inicio);
+                    osc.stop(inicio + 0.15);
+                });
+            },
+
+            fanfarriaFinal(victoria) {
+                this.detenerMusica();
+                if (this.silenciado || !this.ctx) return;
+                const notas = victoria
+                    ? [523.25, 659.25, 783.99, 1046.5]
+                    : [392.0, 349.23, 311.13, 261.63];
+                notas.forEach((freq, idx) => {
+                    const inicio = this.ctx.currentTime + idx * 0.14;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = victoria ? 'triangle' : 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, inicio);
+                    gain.gain.setValueAtTime(0.09, inicio);
+                    gain.gain.exponentialRampToValueAtTime(0.001, inicio + 0.28);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(inicio);
+                    osc.stop(inicio + 0.3);
+                });
+            }
+        };
+
+        document.getElementById('btnAudio').addEventListener('click', () => audio.toggleMute());
+
         const canvas = document.getElementById('juego');
         const ctx = canvas.getContext('2d');
 
@@ -111,14 +347,14 @@
         let puntos = 0;
         let vidas = 3;
         let distancia = 0;
-        const META = 2000;
+        const META = 1800;
 
         let nave = {
             x: 80,
             y: canvas.height / 2,
-            w: 60,
+            w: 64,
             h: 40,
-            vel: 5,
+            vel: 5.5,
             invulnerable: 0
         };
 
@@ -126,24 +362,62 @@
         let balas = [];
         let balasJefe = [];
         let estrellas = [];
+        let planetas = [];
         let teclas = {};
         let ultimoDisparo = 0;
 
-        for (let i = 0; i < 150; i++) {
+        for (let i = 0; i < 160; i++) {
             estrellas.push({
                 x: Math.random() * canvas.width,
                 y: Math.random() * canvas.height,
-                tam: Math.random() * 1.5 + 0.3,
-                vel: Math.random() * 1.5 + 0.5
+                tam: Math.random() * 1.8 + 0.4,
+                vel: Math.random() * 1.4 + 0.3,
+                color: Math.random() > 0.85 ? '#bae6fd' : (Math.random() > 0.85 ? '#fef08a' : '#ffffff')
             });
         }
 
+        function inicializarPlanetas() {
+            planetas = [
+                {
+                    x: canvas.width * 0.25,
+                    y: canvas.height * 0.22,
+                    r: 45,
+                    vel: 0.25,
+                    tipo: 'anillos',
+                    color1: '#f59e0b',
+                    color2: '#b45309',
+                    anilloColor: 'rgba(253, 224, 71, 0.45)'
+                },
+                {
+                    x: canvas.width * 0.72,
+                    y: canvas.height * 0.72,
+                    r: 68,
+                    vel: 0.4,
+                    tipo: 'gaseoso',
+                    color1: '#3b82f6',
+                    color2: '#1d4ed8',
+                    franjaColor: 'rgba(147, 197, 253, 0.3)'
+                },
+                {
+                    x: canvas.width * 1.15,
+                    y: canvas.height * 0.35,
+                    r: 32,
+                    vel: 0.6,
+                    tipo: 'crateres',
+                    color1: '#a855f7',
+                    color2: '#6b21a8',
+                    craterColor: 'rgba(59, 7, 100, 0.45)'
+                }
+            ];
+        }
+        inicializarPlanetas();
+
         function crearJefe() {
             jefe = {
-                x: canvas.width - 150,
-                y: canvas.height / 2 - 60,
+                x: canvas.width - 175,
+                y: canvas.height / 2 - 75,
                 w: 130,
-                h: 120,
+                h: 150,
                 vida: 100,
                 vidaMax: 100,
                 direccion: 1,
@@ -152,12 +426,19 @@
             };
             document.getElementById('barraJefe').style.width = '100%';
             document.getElementById('jefeHud').classList.add('activo');
-            document.getElementById('mensaje').textContent = '¡DERROTÁ AL Villano!';
+            document.getElementById('mensaje').textContent = '¡DERROTÁ AL EMPERADOR BLOX!';
+            audio.init();
+            audio.alertaJefe();
+            audio.iniciarMusica();
         }
 
         function conectarBoton(id, tecla) {
             const btn = document.getElementById(id);
-            const activar = e => { e.preventDefault(); teclas[tecla] = true; };
+            const activar = e => {
+                e.preventDefault();
+                audio.init();
+                teclas[tecla] = true;
+            };
             const desactivar = e => { e.preventDefault(); teclas[tecla] = false; };
             btn.addEventListener('touchstart', activar, { passive: false });
             btn.addEventListener('touchend', desactivar, { passive: false });
@@ -170,45 +451,62 @@
         conectarBoton('btnDisparo', ' ');
 
         document.addEventListener('keydown', e => {
+            audio.init();
             teclas[e.key] = true;
             if (e.key === ' ') e.preventDefault();
         });
         document.addEventListener('keyup', e => teclas[e.key] = false);
 
         function disparar() {
-            if (Date.now() - ultimoDisparo > 250) {
+            if (Date.now() - ultimoDisparo > 220) {
                 balas.push({
                     x: nave.x + nave.w,
-                    y: nave.y + nave.h / 2 - 4,
-                    w: 16,
-                    h: 8,
-                    vel: 10
+                    y: nave.y + nave.h / 2 - 3,
+                    w: 34,
+                    h: 6,
+                    vel: 13
                 });
+                audio.laserJugador();
                 ultimoDisparo = Date.now();
             }
         }
 
         function dispararJefe() {
             balasJefe.push({
-                x: jefe.x - 12,
-                y: jefe.y + jefe.h / 2 - 5,
-                w: 14,
-                h: 10,
-                vel: 5
+                x: jefe.x - 24,
+                y: jefe.y + jefe.h * 0.58,
+                w: 32,
+                h: 8,
+                vel: 7
             });
+            audio.laserJefe();
             jefe.ultimoDisparo = Date.now();
         }
 
-        function mostrarFinal(victoria) {
+        function mostrarFinal(victoria, vidaJefeRestante = 0) {
             estado = victoria ? 'victoria' : 'derrota';
+            audio.fanfarriaFinal(victoria);
+
             const overlay = document.getElementById('overlayFinal');
+            const modal = document.getElementById('modalFinal');
+            const titulo = document.getElementById('tituloFinal');
+            const detalle = document.getElementById('detalleFinal');
+            const stats = document.getElementById('statsFinal');
+
+            modal.classList.remove('victoria', 'derrota');
+
             if (victoria) {
-                document.getElementById('tituloFinal').textContent = '🎉 ¡VICTORIA!'🏆;
-                document.getElementById('detalleFinal').textContent = `Derrotaste al Emperador Marciano · Puntos: ${puntos}`;
+                modal.classList.add('victoria');
+                titulo.textContent = '🎉 ¡GANASTE LA MISIÓN! 🏆';
+                detalle.textContent = '¡El Emperador Blox Marciano fue derrotado y el universo está a salvo!';
+                stats.innerHTML = `<span>⭐ Puntos: ${puntos}</span><span>❤️ Vidas restantes: ${vidas}</span>`;
             } else {
-                document.getElementById('tituloFinal').textContent = '💥 GAME OVER';
-                document.getElementById('detalleFinal').textContent = 'El Jefe Villano te venció. ¡Inténtalo de nuevo!';
+                modal.classList.add('derrota');
+                titulo.textContent = '💀 ¡PERDISTE! 💥';
+                detalle.textContent = 'Tu nave fue destruida por los rayos láser del Emperador Blox Marciano.';
+                stats.innerHTML = `<span>⭐ Puntos: ${puntos}</span><span>👾 Vida del jefe: ${Math.max(0, vidaJefeRestante)}%</span>`;
             }
+
             overlay.classList.add('activo');
         }
 
@@ -223,12 +521,15 @@
             nave.x = 80;
             nave.y = canvas.height / 2;
             nave.invulnerable = 0;
+            inicializarPlanetas();
 
             document.getElementById('puntos').textContent = '0';
             document.getElementById('vidas').textContent = '3';
-            document.getElementById('mensaje').textContent = '¡Avanzá hacia la derecha!';
+            document.getElementById('mensaje').textContent = '¡Avanzá por el espacio!';
             document.getElementById('jefeHud').classList.remove('activo');
             document.getElementById('overlayFinal').classList.remove('activo');
+            audio.init();
+            audio.iniciarMusica();
         }
         document.getElementById('btnReiniciar').addEventListener('click', reiniciar);
 
@@ -243,18 +544,25 @@
 
             if (nave.invulnerable > 0) nave.invulnerable--;
 
+            const factorVel = estado === 'avanzando' ? 1 : 0.35;
+            estrellas.forEach(s => {
+                s.x -= s.vel * factorVel;
+                if (s.x < -5) {
+                    s.x = canvas.width + 5;
+                    s.y = Math.random() * canvas.height;
+                }
+            });
+
+            planetas.forEach(p => {
+                p.x -= p.vel * factorVel;
+                if (p.x + p.r * 2 < 0) {
+                    p.x = canvas.width + p.r * 2 + Math.random() * 150;
+                    p.y = 80 + Math.random() * (canvas.height - 160);
+                }
+            });
+
             if (estado === 'avanzando') {
                 distancia += 2;
-                estrellas.forEach(s => s.x -= s.vel);
-                estrellas = estrellas.filter(s => s.x > -10);
-                while (estrellas.length < 150) {
-                    estrellas.push({
-                        x: canvas.width + 10,
-                        y: Math.random() * canvas.height,
-                        tam: Math.random() * 1.5 + 0.3,
-                        vel: Math.random() * 1.5 + 0.5
-                    });
-                }
                 if (distancia >= META) {
                     estado = 'jefe';
                     crearJefe();
@@ -262,9 +570,9 @@
             }
 
             if (estado === 'jefe' && jefe) {
-                jefe.y += jefe.direccion * 2;
-                if (jefe.y < 80 || jefe.y + jefe.h > canvas.height - 40) jefe.direccion *= -1;
-                if (Date.now() - jefe.ultimoDisparo > 1000) dispararJefe();
+                jefe.y += jefe.direccion * 2.2;
+                if (jefe.y < 75 || jefe.y + jefe.h > canvas.height - 35) jefe.direccion *= -1;
+                if (Date.now() - jefe.ultimoDisparo > 950) dispararJefe();
                 if (jefe.golpeado > 0) jefe.golpeado--;
             }
 
@@ -277,8 +585,9 @@
                         b.y < jefe.y + jefe.h && b.y + b.h > jefe.y) {
                         balas.splice(i, 1);
                         jefe.vida -= 2;
-                        jefe.golpeado = 8;
+                        jefe.golpeado = 7;
                         puntos += 10;
+                        audio.impactoJefe();
                         document.getElementById('puntos').textContent = puntos;
 
                         const pct = Math.max(0, jefe.vida / jefe.vidaMax * 100);
@@ -286,7 +595,7 @@
 
                         if (jefe.vida <= 0) {
                             jefe = null;
-                            mostrarFinal(true);
+                            mostrarFinal(true, 0);
                         }
                     }
                 });
@@ -299,111 +608,213 @@
                         balasJefe.splice(i, 1);
                         vidas--;
                         nave.invulnerable = 60;
+                        audio.danoJugador();
                         document.getElementById('vidas').textContent = vidas;
-                        if (vidas <= 0) mostrarFinal(false);
+                        if (vidas <= 0) {
+                            const vidaRestante = jefe ? jefe.vida : 100;
+                            mostrarFinal(false, vidaRestante);
+                        }
                     }
                 });
             }
         }
 
-        function dibujarMarciano(x, y, w, h, golpeado) {
+        function dibujarPlaneta(p) {
+            ctx.save();
+            const grad = ctx.createRadialGradient(
+                p.x - p.r * 0.3, p.y - p.r * 0.3, p.r * 0.1,
+                p.x, p.y, p.r
+            );
+            grad.addColorStop(0, p.color1);
+            grad.addColorStop(1, p.color2);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (p.tipo === 'anillos') {
+                ctx.strokeStyle = p.anilloColor;
+                ctx.lineWidth = 8;
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.y, p.r * 1.75, p.r * 0.42, -0.25, 0, Math.PI * 2);
+                ctx.stroke();
+            } else if (p.tipo === 'gaseoso') {
+                ctx.fillStyle = p.franjaColor;
+                ctx.beginPath();
+                ctx.ellipse(p.x, p.y - p.r * 0.25, p.r * 0.92, p.r * 0.15, 0, 0, Math.PI * 2);
+                ctx.ellipse(p.x, p.y + p.r * 0.25, p.r * 0.88, p.r * 0.12, 0, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (p.tipo === 'crateres') {
+                ctx.fillStyle = p.craterColor;
+                ctx.beginPath();
+                ctx.arc(p.x - p.r * 0.3, p.y - p.r * 0.2, p.r * 0.22, 0, Math.PI * 2);
+                ctx.arc(p.x + p.r * 0.35, p.y + p.r * 0.25, p.r * 0.16, 0, Math.PI * 2);
+                ctx.arc(p.x - p.r * 0.1, p.y + p.r * 0.4, p.r * 0.14, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function dibujarMarcianoRoblox(x, y, w, h, golpeado) {
+            ctx.save();
+            const piel = golpeado ? '#ffffff' : '#4ade80';
+            const pielSombra = golpeado ? '#e2e8f0' : '#22c55e';
+            const torsoColor = golpeado ? '#cbd5e1' : '#7e22ce';
+            const piernaColor = golpeado ? '#94a3b8' : '#1e293b';
+            const coronaColor = golpeado ? '#ffffff' : '#facc15';
+            const borde = '#090d16';
+
             const cx = x + w / 2;
-            const cy = y + h / 2;
-            const colorCuerpo = golpeado ? '#ffffff' : '#22c55e';
-            const colorDetalle = golpeado ? '#111111' : '#a855f7';
 
-            // Antenas marcianas
-            ctx.strokeStyle = colorCuerpo;
-            ctx.lineWidth = 5;
+            ctx.fillStyle = pielSombra;
+            ctx.fillRect(cx - 22, y - 16, 6, 18);
+            ctx.fillRect(cx + 16, y - 16, 6, 18);
+            ctx.fillStyle = coronaColor;
+            ctx.fillRect(cx - 25, y - 22, 12, 8);
+            ctx.fillRect(cx + 13, y - 22, 12, 8);
+
+            const headW = 54, headH = 46;
+            const headX = cx - headW / 2;
+            const headY = y + 2;
+            ctx.fillStyle = piel;
+            ctx.strokeStyle = borde;
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(cx - 18, y + 12);
-            ctx.lineTo(cx - 34, y - 14);
-            ctx.moveTo(cx + 18, y + 12);
-            ctx.lineTo(cx + 34, y - 14);
+            ctx.roundRect(headX, headY, headW, headH, 6);
+            ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = golpeado ? '#ffffff' : '#facc15';
-            ctx.beginPath();
-            ctx.arc(cx - 34, y - 16, 7, 0, Math.PI * 2);
-            ctx.arc(cx + 34, y - 16, 7, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillStyle = coronaColor;
+            ctx.fillRect(headX - 2, headY - 4, headW + 4, 10);
+            ctx.fillRect(headX + 4, headY - 11, 10, 7);
+            ctx.fillRect(cx - 5, headY - 13, 10, 9);
+            ctx.fillRect(headX + headW - 14, headY - 11, 10, 7);
 
-            // Cabeza / cuerpo del marciano
-            ctx.fillStyle = colorCuerpo;
-            ctx.beginPath();
-            ctx.cuadrado;(cx, cy, w * 0.48, h * 0.44, 0, 0, Math.PI * 2);
-            ctx.fill();
-          
-
-            // Casco / corona imperial
-            ctx.fillStyle = colorDetalle;
-            ctx.beginPath();
-            ctx.ellipse(cx, y + 18, w * 0.34, h * 0.14, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Ojos grandes de marciano
-            ctx.fillStyle = golpeado ? '#111111' : '#090d16';
-            ctx.beginPath();
-            ctx.ellipse(cx - 22, cy - 4, 13, 17, -0.2, 0, Math.PI * 2);
-            ctx.ellipse(cx + 14, cy - 4, 13, 17, 0.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Brillo en los ojos
+            ctx.fillStyle = borde;
+            ctx.fillRect(cx - 17, headY + 16, 8, 10);
+            ctx.fillRect(cx + 5, headY + 16, 8, 10);
             ctx.fillStyle = golpeado ? '#ffffff' : '#ef4444';
+            ctx.fillRect(cx - 16, headY + 17, 3, 3);
+            ctx.fillRect(cx + 6, headY + 17, 3, 3);
+
+            ctx.strokeStyle = borde;
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.arc(cx - 24, cy - 7, 5, 0, Math.PI * 2);
-            ctx.arc(cx + 12, cy - 7, 5, 0, Math.PI * 2);
+            ctx.moveTo(cx - 14, headY + 34);
+            ctx.lineTo(cx - 8, headY + 38);
+            ctx.lineTo(cx + 4, headY + 38);
+            ctx.lineTo(cx + 10, headY + 34);
+            ctx.stroke();
+
+            const torsoW = 68, torsoH = 56;
+            const torsoX = cx - torsoW / 2;
+            const torsoY = headY + headH + 2;
+            ctx.fillStyle = torsoColor;
+            ctx.fillRect(torsoX, torsoY, torsoW, torsoH);
+            ctx.strokeRect(torsoX, torsoY, torsoW, torsoH);
+
+            ctx.fillStyle = golpeado ? '#ffffff' : '#38bdf8';
+            ctx.fillRect(cx - 12, torsoY + 14, 24, 24);
+            ctx.strokeRect(cx - 12, torsoY + 14, 24, 24);
+
+            ctx.fillStyle = pielSombra;
+            ctx.fillRect(torsoX + torsoW, torsoY + 2, 20, 50);
+            ctx.strokeRect(torsoX + torsoW, torsoY + 2, 20, 50);
+
+            ctx.fillStyle = piel;
+            ctx.fillRect(torsoX - 34, torsoY + 6, 36, 20);
+            ctx.strokeRect(torsoX - 34, torsoY + 6, 36, 20);
+
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(torsoX - 52, torsoY + 2, 22, 26);
+            ctx.strokeRect(torsoX - 52, torsoY + 2, 22, 26);
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(torsoX - 56, torsoY + 8, 6, 14);
+
+            const legY = torsoY + torsoH + 2;
+            ctx.fillStyle = piernaColor;
+            ctx.fillRect(torsoX + 2, legY, 30, 42);
+            ctx.strokeRect(torsoX + 2, legY, 30, 42);
+            ctx.fillRect(torsoX + 36, legY, 30, 42);
+            ctx.strokeRect(torsoX + 36, legY, 30, 42);
+
+            ctx.restore();
+        }
+
+        function dibujarLaser(x, y, w, h, colorNúcleo, colorBrillo) {
+            ctx.save();
+            ctx.shadowColor = colorBrillo;
+            ctx.shadowBlur = 14;
+
+            ctx.fillStyle = colorBrillo;
+            ctx.beginPath();
+            ctx.roundRect(x - 2, y - 2, w + 4, h + 4, 4);
             ctx.fill();
 
-            // Boca
-            ctx.strokeStyle = golpeado ? '#111111' : '#090d16';
-            ctx.lineWidth = 4;
+            ctx.fillStyle = colorNúcleo;
             ctx.beginPath();
-            ctx.arc(cx - 4, cy + 24, 16, 0.15 * Math.PI, 0.85 * Math.PI);
-            ctx.stroke();
+            ctx.roundRect(x, y, w, h, 3);
+            ctx.fill();
+            ctx.restore();
         }
 
         function dibujar() {
-            ctx.fillStyle = '#040611';
+            const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            bgGrad.addColorStop(0, '#02040a');
+            bgGrad.addColorStop(0.5, '#070b1e');
+            bgGrad.addColorStop(1, '#090518');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const neb1 = ctx.createRadialGradient(canvas.width * 0.3, canvas.height * 0.4, 20, canvas.width * 0.3, canvas.height * 0.4, 320);
+            neb1.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+            neb1.addColorStop(1, 'transparent');
+            ctx.fillStyle = neb1;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const neb2 = ctx.createRadialGradient(canvas.width * 0.75, canvas.height * 0.6, 20, canvas.width * 0.75, canvas.height * 0.6, 350);
+            neb2.addColorStop(0, 'rgba(168, 85, 247, 0.09)');
+            neb2.addColorStop(1, 'transparent');
+            ctx.fillStyle = neb2;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             estrellas.forEach(s => {
-                ctx.fillStyle = 'white';
-                ctx.globalAlpha = 0.4 + Math.random() * 0.4;
+                ctx.fillStyle = s.color;
+                ctx.globalAlpha = 0.45 + Math.random() * 0.45;
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.tam, 0, Math.PI * 2);
                 ctx.fill();
             });
             ctx.globalAlpha = 1;
 
-            // Balas del jugador
-            ctx.fillStyle = '#ffeb3b';
-            balas.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
+            planetas.forEach(p => dibujarPlaneta(p));
 
-            // Balas del jefe marciano
-            ctx.fillStyle ='#ffeb3b ;
-            balasJefe.forEach(b => {
-                ctx.beginPath();
-                ctx.arc(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h) / 2, 0, Math.PI * 2);
-                ctx.fill();
-            });
+            balas.forEach(b => dibujarLaser(b.x, b.y, b.w, b.h, '#ffffff', '#00f2fe'));
+            balasJefe.forEach(b => dibujarLaser(b.x, b.y, b.w, b.h, '#fef08a', '#ef4444'));
 
-            // Nave del jugador
             if (nave.invulnerable === 0 || Math.floor(Date.now() / 100) % 2 === 0) {
                 const cx = nave.x + nave.w / 2;
                 const cy = nave.y + nave.h / 2;
 
-                ctx.fillStyle = '#80deea';
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.moveTo(nave.x, cy - 6);
+                ctx.lineTo(nave.x - 14 - Math.random() * 8, cy);
+                ctx.lineTo(nave.x, cy + 6);
+                ctx.fill();
+
+                ctx.fillStyle = '#bae6fd';
                 ctx.beginPath();
                 ctx.arc(cx, cy - 5, nave.w * 0.22, Math.PI, 0);
                 ctx.fill();
 
-                ctx.fillStyle = '#4fc3f7';
+                ctx.fillStyle = '#0284c7';
                 ctx.beginPath();
                 ctx.ellipse(cx, cy + 2, nave.w * 0.5, nave.h * 0.3, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                const luces = ['#ffeb3b', '#69f0ae', '#ff5252'];
+                const luces = ['#38bdf8', '#4ade80', '#facc15'];
                 for (let i = -1; i <= 1; i++) {
                     ctx.fillStyle = luces[i + 1];
                     ctx.beginPath();
@@ -413,7 +824,7 @@
             }
 
             if (jefe) {
-                dibujarMarciano(jefe.x, jefe.y, jefe.w, jefe.h, jefe.golpeado > 0);
+                dibujarMarcianoRoblox(jefe.x, jefe.y, jefe.w, jefe.h, jefe.golpeado > 0);
             }
         }
 
