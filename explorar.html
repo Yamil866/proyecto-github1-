@@ -1,9 +1,10 @@
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🛸 Explorar — Galaxia OVNI</title>
+    <title>🛸 Explorar — Planeta Desértico</title>
     <style>
         * {
             margin: 0;
@@ -17,9 +18,9 @@
         html, body {
             width: 100%;
             height: 100%;
-            background: #050510;
+            background: #140805;
             overflow: hidden;
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             touch-action: none;
         }
 
@@ -29,145 +30,349 @@
             height: 100%;
         }
 
+        /* HUD Superior Izquierdo */
         .ui {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            color: white;
+            top: 12px;
+            left: 14px;
+            color: #f8fafc;
             z-index: 15;
-            font-size: 16px;
-            line-height: 1.5;
-            background: rgba(8, 12, 30, 0.82);
-            padding: 10px 14px;
-            border-radius: 10px;
-            border: 1px solid rgba(110, 170, 255, 0.45);
-            backdrop-filter: blur(4px);
+            font-size: 14px;
+            line-height: 1.45;
+            background: linear-gradient(135deg, rgba(32, 14, 8, 0.88), rgba(58, 24, 12, 0.82));
+            padding: 10px 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 168, 92, 0.45);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(6px);
+            pointer-events: none;
+        }
+
+        .ui-fila {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
         .corazon {
-            color: #ff4d6d;
-            font-size: 20px;
+            font-size: 18px;
+            letter-spacing: 2px;
+            filter: drop-shadow(0 0 6px rgba(255, 77, 109, 0.6));
         }
 
         .puntos {
             color: #ffd166;
-            margin-left: 8px;
-            font-weight: bold;
+            font-weight: 700;
+            font-size: 15px;
         }
 
-        .mejorada {
-            color: #00f5a0;
+        .repuestos {
+            color: #7dd3fc;
             font-size: 13px;
-            margin-top: 4px;
+            font-weight: 600;
+            margin-top: 3px;
         }
 
+        .zona-badge {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #fdba74;
+            background: rgba(255, 140, 60, 0.16);
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 140, 60, 0.3);
+        }
+
+        /* Botón Volver Superior Derecho */
         .volver {
             position: absolute;
-            top: 10px;
-            right: 10px;
-            color: #cde4ff;
+            top: 12px;
+            right: 14px;
+            color: #ffedd5;
             text-decoration: none;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 600;
             z-index: 15;
-            background: rgba(25, 50, 120, 0.85);
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1px solid rgba(120, 180, 255, 0.5);
+            background: linear-gradient(135deg, rgba(90, 38, 18, 0.9), rgba(130, 55, 25, 0.85));
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 170, 100, 0.45);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+            transition: transform 0.15s ease, background 0.15s ease;
         }
 
         .volver:active {
-            background: rgba(50, 95, 200, 0.9);
+            transform: scale(0.95);
+            background: rgba(170, 75, 35, 0.95);
         }
 
-        /* Controles táctiles para celular */
-        .controles {
+        /* Controles Táctiles en el LADO IZQUIERDO (estilo mando horizontal) */
+        .controles-izquierda {
             position: absolute;
-            bottom: 22px;
-            left: 0;
-            right: 0;
-            padding: 0 20px;
+            bottom: 18px;
+            left: 18px;
             display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
+            flex-direction: column;
+            gap: 10px;
             z-index: 20;
             pointer-events: none;
         }
 
-        .flechas {
-            display: grid;
-            grid-template-columns: repeat(3, 62px);
-            grid-template-rows: repeat(2, 62px);
-            gap: 6px;
+        .fila-acciones-izq {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+            padding-left: 8px;
+        }
+
+        .fila-movimiento-izq {
+            display: flex;
+            gap: 12px;
             pointer-events: auto;
         }
 
-        .btn {
+        .btn-ctrl {
             width: 62px;
             height: 62px;
             border-radius: 50%;
-            background: rgba(55, 130, 255, 0.35);
-            border: 2px solid rgba(130, 195, 255, 0.7);
-            color: #fff;
-            font-size: 24px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 155, 85, 0.38), rgba(65, 25, 12, 0.65));
+            border: 2px solid rgba(255, 185, 120, 0.65);
+            color: #fff7ed;
+            font-size: 22px;
+            font-weight: bold;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(4px);
             touch-action: none;
+            transition: transform 0.08s ease;
         }
 
-        .btn:active, .btn.activo {
-            background: rgba(90, 175, 255, 0.75);
-            transform: scale(0.95);
+        .btn-ctrl span.lbl {
+            font-size: 9px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            opacity: 0.85;
+            margin-top: 1px;
         }
 
-        .accion {
-            pointer-events: auto;
-            display: flex;
+        .btn-ctrl:active, .btn-ctrl.activo {
+            transform: scale(0.92);
+            background: radial-gradient(circle at 30% 30%, rgba(255, 180, 110, 0.78), rgba(140, 55, 20, 0.85));
+            border-color: #fde047;
+        }
+
+        .btn-saltar {
+            background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.38), rgba(12, 45, 75, 0.68));
+            border-color: rgba(125, 211, 252, 0.75);
+        }
+
+        .btn-saltar:active, .btn-saltar.activo {
+            background: radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.8), rgba(14, 116, 144, 0.88));
+        }
+
+        .btn-recoger {
+            background: radial-gradient(circle at 30% 30%, rgba(52, 211, 153, 0.38), rgba(6, 60, 45, 0.68));
+            border-color: rgba(110, 231, 183, 0.78);
+        }
+
+        .btn-recoger:active, .btn-recoger.activo {
+            background: radial-gradient(circle at 30% 30%, rgba(52, 211, 153, 0.82), rgba(5, 150, 105, 0.88));
+        }
+
+        /* Indicador sutil de teclado en pantallas grandes */
+        .ayuda-pc {
+            position: absolute;
+            bottom: 12px;
+            right: 16px;
+            color: rgba(255, 237, 213, 0.65);
+            font-size: 11px;
+            background: rgba(25, 10, 5, 0.6);
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 160, 90, 0.25);
+            pointer-events: none;
+            z-index: 12;
+        }
+
+        @media (max-width: 820px) {
+            .ayuda-pc { display: none; }
+        }
+
+        /* Aviso de orientación horizontal en móviles en vertical */
+        .aviso-giro {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 7, 4, 0.96);
+            z-index: 100;
+            color: #ffedd5;
+            flex-direction: column;
             align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
         }
 
-        .btn-disparo {
-            width: 74px;
-            height: 74px;
-            border-radius: 50%;
-            background: rgba(0, 245, 160, 0.28);
-            border: 2px solid rgba(0, 245, 160, 0.8);
-            color: #ffffff;
-            font-size: 28px;
+        .aviso-giro .icono-giro {
+            font-size: 54px;
+            margin-bottom: 14px;
+            animation: rotarTelefono 2s infinite ease-in-out;
+        }
+
+        @keyframes rotarTelefono {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-90deg); }
+        }
+
+        @media screen and (max-width: 768px) and (orientation: portrait) {
+            .aviso-giro {
+                display: flex;
+            }
+        }
+
+        /* Modal estilizado de Victoria / Derrota */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(12, 5, 3, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-card {
+            background: linear-gradient(160deg, #2d130a, #1a0a05);
+            border: 2px solid rgba(255, 175, 95, 0.6);
+            border-radius: 20px;
+            padding: 24px 30px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            color: #fff7ed;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-card h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #ffd166;
+        }
+
+        .modal-card p {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #fed7aa;
+            margin-bottom: 18px;
+        }
+
+        .modal-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-reiniciar {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: white;
+            border: none;
+            padding: 12px 26px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 12px;
             cursor: pointer;
-            touch-action: none;
+            box-shadow: 0 6px 20px rgba(234, 88, 12, 0.45);
         }
 
-        .btn-disparo:active, .btn-disparo.activo {
-            background: rgba(0, 245, 160, 0.65);
-            transform: scale(0.95);
+        .btn-reiniciar:active {
+            transform: scale(0.96);
         }
     </style>
 </head>
 <body>
-    <a href="index.html" class="volver">← Volver</a>
 
-    <div class="ui">
-        <span class="corazon" id="vidas">❤️❤️❤️</span>
-        <span class="puntos">Puntos: <span id="puntaje">0</span></span>
-        <div class="mejorada" id="estado-nave">🛸 OVNI: Estándar</div>
+    <!-- Aviso para girar pantalla a horizontal en celulares -->
+    <div class="aviso-giro">
+        <div class="icono-giro">📱</div>
+        <h2>Gira tu dispositivo</h2>
+        <p style="margin-top: 8px; color: #fdba74; font-size: 14px;">
+            Esta expedición por el planeta desértico se juega en pantalla horizontal.
+        </p>
     </div>
 
+    <!-- Botón Volver -->
+    <a href="index.html" class="volver">← Volver</a>
+
+    <!-- HUD Principal -->
+    <div class="ui">
+        <div class="ui-fila">
+            <span class="corazon" id="vidas">❤️❤️❤️</span>
+            <span class="puntos">Puntos: <span id="puntaje">0</span></span>
+        </div>
+        <div class="repuestos" id="cantidadRepuestos">🔧 Repuestos: 0 / 10</div>
+        <div class="zona-badge" id="zonaActual">Zona: Dunas del Aterrizaje</div>
+    </div>
+
+    <!-- Canvas del Juego -->
     <canvas id="juego"></canvas>
 
-    <div class="controles">
-        <div class="flechas">
-            <div></div>
-            <button class="btn" id="btnArr" aria-label="Arriba">⬆️</button>
-            <div></div>
-            <button class="btn" id="btnIzq" aria-label="Izquierda">⬅️</button>
-            <button class="btn" id="btnAba" aria-label="Abajo">⬇️</button>
-            <button class="btn" id="btnDer" aria-label="Derecha">➡️</button>
+    <!-- Controles Táctiles en el LADO IZQUIERDO -->
+    <div class="controles-izquierda">
+        <div class="fila-acciones-izq">
+            <button class="btn-ctrl btn-saltar" id="btnSaltar" aria-label="Saltar">
+                ⬆️
+                <span class="lbl">Saltar</span>
+            </button>
+            <button class="btn-ctrl btn-recoger" id="btnRecoger" aria-label="Recoger">
+                ✋
+                <span class="lbl">Recoger</span>
+            </button>
         </div>
+        <div class="fila-movimiento-izq">
+            <button class="btn-ctrl" id="btnIzq" aria-label="Izquierda">
+                ◀
+                <span class="lbl">Izq</span>
+            </button>
+            <button class="btn-ctrl" id="btnDer" aria-label="Derecha">
+                ▶
+                <span class="lbl">Der</span>
+            </button>
+        </div>
+    </div>
 
-        <div class="accion">
-            <button class="btn-disparo" id="btnDisp" aria-label="Disparar">🚀</button>
+    <div class="ayuda-pc">
+        Teclado: <b>A / D</b> o <b>◀ / ▶</b> moverse · <b>W / Espacio</b> saltar · <b>E / Enter</b> recoger
+    </div>
+
+    <!-- Modal de Fin de Partida -->
+    <div class="modal-overlay" id="modalFin">
+        <div class="modal-card">
+            <h2 id="modalTitulo">🛸 ¡Misión Cumplida!</h2>
+            <p id="modalMensaje">Conseguiste todos los repuestos y lograste reparar tu nave espacial.</p>
+            <div class="modal-stats">
+                <span style="color:#ffd166;">⭐ Puntos: <span id="modalPuntos">0</span></span>
+                <span style="color:#7dd3fc;">🔧 Repuestos: <span id="modalRepuestos">10/10</span></span>
+            </div>
+            <button class="btn-reiniciar" id="btnReiniciar">Explorar de Nuevo</button>
         </div>
     </div>
 
@@ -175,414 +380,1232 @@
         const canvas = document.getElementById('juego');
         const ctx = canvas.getContext('2d');
 
+        // Dimensiones del mundo horizontal amplio
+        const MUNDO_ANCHO = 5200;
+        let nivelSueloBase = 0;
+
         function ajustarCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
+            nivelSueloBase = canvas.height - 95;
         }
         ajustarCanvas();
-        window.addEventListener('resize', ajustarCanvas);
+        window.addEventListener('resize', () => {
+            const viejoSuelo = nivelSueloBase;
+            ajustarCanvas();
+            const diff = nivelSueloBase - viejoSuelo;
+            marciano.y += diff;
+            plataformas.forEach(p => p.y += diff);
+            repuestos.forEach(r => r.baseY += diff);
+            criaturas.forEach(c => c.y += diff);
+            flora.forEach(f => f.y += diff);
+        });
 
-        const nave = {
-            x: canvas.width / 2 - 36,
-            y: canvas.height - 170,
-            w: 72,
-            h: 44,
-            vel: 6.5
-        };
-
-        let balas = [];
-        let rocas = [];
-        let comida = [];
-        let estrellas = [];
-        let nebulosas = [];
-        let estrellasFugaces = [];
-
+        // Estado global del juego
         let puntaje = 0;
         let vidas = 3;
-        let naveMejorada = false;
-        let teclas = {};
-        let ultimoDisparo = 0;
-        let tiempoAnimacion = 0;
+        let cantidadRepuestos = 0;
+        const repuestosNecesarios = 10;
+        let juegoTerminado = false;
+        let tiempo = 0;
+        let camaraX = 0;
+        let sacudidaCamara = 0;
 
-        const frutas = ['🍎', '🍊', '🍇', '🍓', '🥕', '🌽', '🍌'];
-        const coloresEstrellas = ['#ffffff', '#bde0fe', '#ffd6a5', '#cdb4db', '#a0c4ff'];
+        const teclas = {};
 
-        function crearEscenarioGalaxia() {
-            estrellas = [];
-            nebulosas = [];
+        // Jugador (Marciano con física realista)
+        const marciano = {
+            x: 190,
+            y: 0,
+            w: 44,
+            h: 68,
+            vx: 0,
+            vy: 0,
+            velMax: 5.4,
+            fuerzaSalto: -13.2,
+            enSuelo: false,
+            direccion: 1, // 1 derecha, -1 izquierda
+            faseCaminata: 0,
+            invulnerable: 0,
+            puntoSeguroX: 190,
+            puntoSeguroY: 0
+        };
 
-            for (let i = 0; i < 220; i++) {
-                estrellas.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    tam: Math.random() * 2 + 0.4,
-                    vel: Math.random() * 0.6 + 0.15,
-                    brillo: Math.random(),
-                    color: coloresEstrellas[Math.floor(Math.random() * coloresEstrellas.length)]
-                });
-            }
+        // Listas de entidades del planeta
+        let pozos = [];
+        let plataformas = [];
+        let repuestos = [];
+        let criaturas = [];
+        let flora = [];
+        let crateresFondo = [];
+        let rocasSuelo = [];
+        let particulas = [];
+        let polvoAtmosferico = [];
+        let mensajesFlotantes = [];
 
-            const tonosNebulosa = [
-                'rgba(106, 13, 173, 0.18)',
-                'rgba(16, 112, 202, 0.16)',
-                'rgba(214, 40, 114, 0.13)',
-                'rgba(0, 180, 160, 0.12)'
-            ];
+        // Zonas temáticas a lo largo del mapa
+        const zonas = [
+            { inicio: 0, fin: 1300, nombre: "Dunas del Aterrizaje" },
+            { inicio: 1300, fin: 2600, nombre: "Cañón de Óxido" },
+            { inicio: 2600, fin: 3900, nombre: "Cráteres Bioluminiscentes" },
+            { inicio: 3900, fin: MUNDO_ANCHO, nombre: "Grietas Volcánicas" }
+        ];
 
-            for (let i = 0; i < 5; i++) {
-                nebulosas.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    radio: Math.max(canvas.width, canvas.height) * (0.28 + Math.random() * 0.25),
-                    color: tonosNebulosa[i % tonosNebulosa.length]
+        const nombresRepuestos = [
+            "Núcleo de Plasma", "Inyector Iónico", "Bobina Gravitatoria",
+            "Célula Solar", "Giroscopio Estelar", "Regulador Térmico",
+            "Condensador Cuántico", "Válvula de Combustible", "Sensor de Navegación",
+            "Propulsor Auxiliar"
+        ];
+
+        function agregarMensajeFlotante(x, y, texto, color = "#ffd166") {
+            mensajesFlotantes.push({ x, y, texto, color, vida: 65, maxVida: 65 });
+        }
+
+        function crearParticulas(x, y, color, cantidad = 8, velocidad = 3) {
+            for (let i = 0; i < cantidad; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const spd = 0.5 + Math.random() * velocidad;
+                particulas.push({
+                    x, y,
+                    vx: Math.cos(ang) * spd,
+                    vy: Math.sin(ang) * spd - 1,
+                    radio: 2 + Math.random() * 3.5,
+                    color,
+                    vida: 25 + Math.random() * 20,
+                    maxVida: 45
                 });
             }
         }
-        crearEscenarioGalaxia();
 
-        // Conexión robusta de botones táctiles y de ratón
-        function activarControl(botonId, clave) {
-            const btn = document.getElementById(botonId);
+        function inicializarMundo() {
+            ajustarCanvas();
+            puntaje = 0;
+            vidas = 3;
+            cantidadRepuestos = 0;
+            juegoTerminado = false;
+            camaraX = 0;
 
-            const iniciar = (e) => {
+            marciano.x = 190;
+            marciano.y = nivelSueloBase - marciano.h;
+            marciano.vx = 0;
+            marciano.vy = 0;
+            marciano.enSuelo = true;
+            marciano.invulnerable = 0;
+            marciano.puntoSeguroX = 190;
+            marciano.puntoSeguroY = nivelSueloBase - marciano.h;
+
+            actualizarHUD();
+            document.getElementById('modalFin').classList.remove('visible');
+
+            // 1. Pozos / Grietas peligrosas en el terreno (ubicaciones fijas bien diseñadas para saltar)
+            pozos = [
+                { x: 640, ancho: 115, tipo: 'grieta' },
+                { x: 1180, ancho: 135, tipo: 'lava' },
+                { x: 1760, ancho: 125, tipo: 'grieta' },
+                { x: 2320, ancho: 155, tipo: 'lava' },
+                { x: 2940, ancho: 130, tipo: 'acido' },
+                { x: 3560, ancho: 165, tipo: 'lava' },
+                { x: 4180, ancho: 145, tipo: 'lava' },
+                { x: 4680, ancho: 140, tipo: 'lava' }
+            ];
+
+            // 2. Plataformas rocosas y mesetas para saltar
+            plataformas = [
+                // Zona 1
+                { x: 430, y: nivelSueloBase - 78, w: 140, h: 24 },
+                { x: 850, y: nivelSueloBase - 85, w: 150, h: 24 },
+                { x: 1030, y: nivelSueloBase - 155, w: 130, h: 24 },
+                // Zona 2
+                { x: 1460, y: nivelSueloBase - 80, w: 160, h: 24 },
+                { x: 1745, y: nivelSueloBase - 125, w: 150, h: 24 }, // Sobre pozo
+                { x: 2040, y: nivelSueloBase - 90, w: 150, h: 24 },
+                { x: 2290, y: nivelSueloBase - 150, w: 190, h: 24 }, // Puente alto sobre lava
+                // Zona 3
+                { x: 2680, y: nivelSueloBase - 82, w: 150, h: 24 },
+                { x: 2925, y: nivelSueloBase - 135, w: 160, h: 24 },
+                { x: 3240, y: nivelSueloBase - 88, w: 145, h: 24 },
+                { x: 3420, y: nivelSueloBase - 165, w: 155, h: 24 },
+                // Zona 4
+                { x: 3860, y: nivelSueloBase - 85, w: 155, h: 24 },
+                { x: 4165, y: nivelSueloBase - 135, w: 170, h: 24 },
+                { x: 4440, y: nivelSueloBase - 95, w: 145, h: 24 },
+                { x: 4665, y: nivelSueloBase - 155, w: 170, h: 24 }
+            ];
+
+            // 3. Los 10 Repuestos de la nave repartidos estratégicamente (suelo y plataformas altas)
+            const posicionesRepuestos = [
+                { x: 500, y: nivelSueloBase - 115, tipo: 0 },      // Plataforma 1
+                { x: 920, y: nivelSueloBase - 35, tipo: 1 },       // Suelo tras primer pozo
+                { x: 1095, y: nivelSueloBase - 192, tipo: 2 },     // Plataforma alta zona 1
+                { x: 1540, y: nivelSueloBase - 118, tipo: 3 },     // Cañón plataforma
+                { x: 2115, y: nivelSueloBase - 128, tipo: 4 },     // Cañón medio
+                { x: 2385, y: nivelSueloBase - 188, tipo: 5 },     // Sobre gran pozo de lava
+                { x: 2755, y: nivelSueloBase - 120, tipo: 6 },     // Zona bioluminiscente
+                { x: 3495, y: nivelSueloBase - 202, tipo: 7 },     // Meseta alta zona 3
+                { x: 4250, y: nivelSueloBase - 172, tipo: 8 },     // Zona volcánica
+                { x: 5020, y: nivelSueloBase - 38, tipo: 9 }       // Final de la expedición
+            ];
+
+            repuestos = posicionesRepuestos.map((p, idx) => ({
+                x: p.x,
+                baseY: p.y,
+                y: p.y,
+                tipo: p.tipo,
+                nombre: nombresRepuestos[idx],
+                recogido: false,
+                fase: idx * 0.7
+            }));
+
+            // 4. Especies extraterrestres animadas (patrullando terreno seguro)
+            criaturas = [
+                { x: 840, minX: 780, maxX: 1120, y: nivelSueloBase, vx: 1.3, tipo: 'escarabajo', fase: 0 },
+                { x: 1500, minX: 1360, maxX: 1710, y: nivelSueloBase, vx: -1.6, tipo: 'cangrejo', fase: 1 },
+                { x: 2050, minX: 1920, maxX: 2270, y: nivelSueloBase, vx: 1.8, tipo: 'escarabajo', fase: 2 },
+                { x: 2720, minX: 2520, maxX: 2890, y: nivelSueloBase, vx: 1.5, tipo: 'medusa', fase: 0.5 },
+                { x: 3280, minX: 3110, maxX: 3510, y: nivelSueloBase, vx: -1.9, tipo: 'cangrejo', fase: 1.5 },
+                { x: 3920, minX: 3770, maxX: 4130, y: nivelSueloBase, vx: 2.1, tipo: 'escarabajo', fase: 2.2 },
+                { x: 4460, minX: 4360, maxX: 4630, y: nivelSueloBase, vx: -1.8, tipo: 'medusa', fase: 3 }
+            ];
+
+            // 5. Flora extraterrestre decorativa (no daña, da vida al ecosistema)
+            flora = [];
+            for (let x = 90; x < MUNDO_ANCHO - 80; x += 135 + Math.random() * 90) {
+                if (!estaSobrePozo(x, 30)) {
+                    flora.push({
+                        x,
+                        y: nivelSueloBase,
+                        tipo: Math.floor(Math.random() * 3),
+                        escala: 0.75 + Math.random() * 0.55,
+                        color: ['#38bdf8', '#c084fc', '#34d399', '#fb7185'][Math.floor(Math.random() * 4)],
+                        fase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            // 6. Detalles del terreno (cráteres y piedras)
+            crateresFondo = [];
+            for (let x = 150; x < MUNDO_ANCHO; x += 260) {
+                if (!estaSobrePozo(x, 80)) {
+                    crateresFondo.push({ x, radio: 35 + Math.random() * 45 });
+                }
+            }
+
+            rocasSuelo = [];
+            for (let i = 0; i < 160; i++) {
+                const rx = Math.random() * MUNDO_ANCHO;
+                if (!estaSobrePozo(rx, 15)) {
+                    rocasSuelo.push({
+                        x: rx,
+                        offsetY: 12 + Math.random() * 65,
+                        w: 6 + Math.random() * 14,
+                        h: 4 + Math.random() * 7
+                    });
+                }
+            }
+
+            // 7. Polvo atmosférico en suspensión
+            polvoAtmosferico = [];
+            for (let i = 0; i < 55; i++) {
+                polvoAtmosferico.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: 1 + Math.random() * 2.5,
+                    vx: -0.4 - Math.random() * 0.8,
+                    vy: -0.1 + Math.random() * 0.2,
+                    alfa: 0.2 + Math.random() * 0.4
+                });
+            }
+        }
+
+        function estaSobrePozo(x, margen = 0) {
+            for (const p of pozos) {
+                if (x + margen > p.x && x - margen < p.x + p.ancho) {
+                    return p;
+                }
+            }
+            return null;
+        }
+
+        // Controles táctiles y teclado
+        function vincularBoton(id, accion) {
+            const btn = document.getElementById(id);
+            const activar = (e) => {
                 e.preventDefault();
-                teclas[clave] = true;
+                teclas[accion] = true;
                 btn.classList.add('activo');
+                if (accion === 'Saltar') intentarSaltar();
+                if (accion === 'Recoger') intentarRecoger();
             };
-
-            const detener = (e) => {
+            const desactivar = (e) => {
                 if (e) e.preventDefault();
-                teclas[clave] = false;
+                teclas[accion] = false;
                 btn.classList.remove('activo');
             };
 
-            btn.addEventListener('touchstart', iniciar, { passive: false });
-            btn.addEventListener('touchend', detener, { passive: false });
-            btn.addEventListener('touchcancel', detener, { passive: false });
-            btn.addEventListener('mousedown', iniciar);
-            btn.addEventListener('mouseup', detener);
-            btn.addEventListener('mouseleave', detener);
+            btn.addEventListener('touchstart', activar, { passive: false });
+            btn.addEventListener('touchend', desactivar, { passive: false });
+            btn.addEventListener('touchcancel', desactivar, { passive: false });
+            btn.addEventListener('mousedown', activar);
+            btn.addEventListener('mouseup', desactivar);
+            btn.addEventListener('mouseleave', desactivar);
         }
 
-        activarControl('btnArr', 'ArrowUp');
-        activarControl('btnAba', 'ArrowDown');
-        activarControl('btnIzq', 'ArrowLeft');
-        activarControl('btnDer', 'ArrowRight');
-        activarControl('btnDisp', 'Disparo');
+        vincularBoton('btnIzq', 'Izquierda');
+        vincularBoton('btnDer', 'Derecha');
+        vincularBoton('btnSaltar', 'Saltar');
+        vincularBoton('btnRecoger', 'Recoger');
 
         document.addEventListener('keydown', (e) => {
-            teclas[e.key] = true;
-            if (e.code === 'Space') teclas['Disparo'] = true;
+            const k = e.key.toLowerCase();
+            if (k === 'arrowleft' || k === 'a') teclas['Izquierda'] = true;
+            if (k === 'arrowright' || k === 'd') teclas['Derecha'] = true;
+            if (k === 'arrowup' || k === 'w' || e.code === 'Space') {
+                e.preventDefault();
+                teclas['Saltar'] = true;
+                intentarSaltar();
+            }
+            if (k === 'e' || k === 'enter') {
+                teclas['Recoger'] = true;
+                intentarRecoger();
+            }
         });
 
         document.addEventListener('keyup', (e) => {
-            teclas[e.key] = false;
-            if (e.code === 'Space') teclas['Disparo'] = false;
+            const k = e.key.toLowerCase();
+            if (k === 'arrowleft' || k === 'a') teclas['Izquierda'] = false;
+            if (k === 'arrowright' || k === 'd') teclas['Derecha'] = false;
+            if (k === 'arrowup' || k === 'w' || e.code === 'Space') teclas['Saltar'] = false;
+            if (k === 'e' || k === 'enter') teclas['Recoger'] = false;
         });
 
-        if (localStorage.getItem('naveMejorada') === 'si') {
-            naveMejorada = true;
-            nave.vel = 9;
-            document.getElementById('estado-nave').textContent = '🛸 OVNI: ⚡MEJORADO⚡';
-        }
+        document.getElementById('btnReiniciar').addEventListener('click', inicializarMundo);
 
-        function disparar() {
-            const ahora = Date.now();
-            const cooldown = naveMejorada ? 220 : 380;
-            if (ahora - ultimoDisparo < cooldown) return;
-
-            balas.push({
-                x: nave.x + nave.w / 2 - 3,
-                y: nave.y - 6,
-                w: 6,
-                h: 16
-            });
-
-            if (naveMejorada) {
-                balas.push({ x: nave.x + 12, y: nave.y + 8, w: 4, h: 13 });
-                balas.push({ x: nave.x + nave.w - 16, y: nave.y + 8, w: 4, h: 13 });
-            }
-
-            ultimoDisparo = ahora;
-        }
-
-        function verificarMejora() {
-            if (puntaje >= 100 && !naveMejorada) {
-                naveMejorada = true;
-                nave.vel = 9;
-                localStorage.setItem('naveMejorada', 'si');
-                document.getElementById('estado-nave').textContent = '🛸 OVNI: ⚡MEJORADO⚡';
+        function intentarSaltar() {
+            if (juegoTerminado) return;
+            if (marciano.enSuelo) {
+                marciano.vy = marciano.fuerzaSalto;
+                marciano.enSuelo = false;
+                crearParticulas(marciano.x + marciano.w / 2, marciano.y + marciano.h, '#d97742', 10, 2.5);
             }
         }
 
-        function actualizarVidas() {
-            let html = '';
-            for (let i = 0; i < vidas; i++) html += '❤️';
-            document.getElementById('vidas').textContent = html || '💔';
-        }
+        function intentarRecoger() {
+            if (juegoTerminado) return;
+            const cx = marciano.x + marciano.w / 2;
+            const cy = marciano.y + marciano.h / 2;
 
-        function actualizar() {
-            tiempoAnimacion += 0.08;
+            for (const r of repuestos) {
+                if (!r.recogido) {
+                    const dist = Math.hypot(cx - r.x, cy - r.y);
+                    if (dist < 68) {
+                        r.recogido = true;
+                        cantidadRepuestos++;
+                        puntaje += 100;
+                        crearParticulas(r.x, r.y, '#38bdf8', 18, 4);
+                        agregarMensajeFlotante(r.x, r.y - 20, `+100 ${r.nombre}`, '#7dd3fc');
+                        actualizarHUD();
 
-            const limiteInferior = canvas.height - nave.h - 105;
-            if (teclas['ArrowLeft'] && nave.x > 6) nave.x -= nave.vel;
-            if (teclas['ArrowRight'] && nave.x < canvas.width - nave.w - 6) nave.x += nave.vel;
-            if (teclas['ArrowUp'] && nave.y > canvas.height * 0.42) nave.y -= nave.vel;
-            if (teclas['ArrowDown'] && nave.y < limiteInferior) nave.y += nave.vel;
-
-            // Disparo automático suave + disparo extra con botón 🚀 o Barra Espaciadora
-            if (teclas['Disparo'] || Date.now() - ultimoDisparo > (naveMejorada ? 260 : 450)) {
-                disparar();
-            }
-
-            // Movimiento de estrellas de galaxia
-            estrellas.forEach((s) => {
-                s.y += s.vel;
-                if (s.y > canvas.height) {
-                    s.y = -4;
-                    s.x = Math.random() * canvas.width;
-                }
-                s.brillo += (Math.random() - 0.5) * 0.04;
-                s.brillo = Math.max(0.15, Math.min(1, s.brillo));
-            });
-
-            // Estrellas fugaces ocasionales
-            if (Math.random() < 0.004 && estrellasFugaces.length < 2) {
-                estrellasFugaces.push({
-                    x: Math.random() * canvas.width * 0.8,
-                    y: Math.random() * canvas.height * 0.35,
-                    vx: 6 + Math.random() * 4,
-                    vy: 3 + Math.random() * 2,
-                    vida: 28
-                });
-            }
-
-            estrellasFugaces = estrellasFugaces.filter((ef) => {
-                ef.x += ef.vx;
-                ef.y += ef.vy;
-                ef.vida--;
-                return ef.vida > 0;
-            });
-
-            balas = balas.filter((b) => {
-                b.y -= 9;
-                return b.y > -25;
-            });
-
-            if (Math.random() < 0.025) {
-                rocas.push({
-                    x: Math.random() * Math.max(20, canvas.width - 70),
-                    y: -50,
-                    w: 40 + Math.random() * 24,
-                    h: 32 + Math.random() * 18,
-                    vel: 1.6 + Math.random() * 2
-                });
-            }
-
-            if (Math.random() < 0.006) {
-                comida.push({
-                    x: Math.random() * Math.max(20, canvas.width - 40),
-                    y: -30,
-                    tipo: frutas[Math.floor(Math.random() * frutas.length)],
-                    vel: 2
-                });
-            }
-
-            rocas = rocas.filter((r) => {
-                r.y += r.vel;
-                if (
-                    r.x < nave.x + nave.w - 6 &&
-                    r.x + r.w > nave.x + 6 &&
-                    r.y < nave.y + nave.h - 4 &&
-                    r.y + r.h > nave.y + 6
-                ) {
-                    vidas--;
-                    actualizarVidas();
-                    return false;
-                }
-                return r.y < canvas.height + 50;
-            });
-
-            comida = comida.filter((c) => {
-                c.y += c.vel;
-                if (
-                    c.x < nave.x + nave.w &&
-                    c.x + 26 > nave.x &&
-                    c.y < nave.y + nave.h &&
-                    c.y + 26 > nave.y
-                ) {
-                    puntaje += 5;
-                    document.getElementById('puntaje').textContent = puntaje;
-                    verificarMejora();
-                    return false;
-                }
-                return c.y < canvas.height + 50;
-            });
-
-            // Colisión balas vs rocas (recorrido inverso para evitar saltos de índice)
-            for (let bi = balas.length - 1; bi >= 0; bi--) {
-                const b = balas[bi];
-                for (let ri = rocas.length - 1; ri >= 0; ri--) {
-                    const r = rocas[ri];
-                    if (
-                        b.x < r.x + r.w &&
-                        b.x + b.w > r.x &&
-                        b.y < r.y + r.h &&
-                        b.y + b.h > r.y
-                    ) {
-                        balas.splice(bi, 1);
-                        rocas.splice(ri, 1);
-                        puntaje += 10;
-                        document.getElementById('puntaje').textContent = puntaje;
-                        verificarMejora();
+                        if (cantidadRepuestos >= repuestosNecesarios) {
+                            finalizarJuego(true);
+                        }
                         break;
                     }
                 }
             }
+        }
+
+        function actualizarHUD() {
+            let corazones = '';
+            for (let i = 0; i < vidas; i++) corazones += '❤️';
+            document.getElementById('vidas').textContent = corazones || '💔';
+            document.getElementById('puntaje').textContent = puntaje;
+            document.getElementById('cantidadRepuestos').textContent = `🔧 Repuestos: ${cantidadRepuestos} / ${repuestosNecesarios}`;
+        }
+
+        function recibirDano(motivo, reiniciarPosicion = false) {
+            if (marciano.invulnerable > 0 && !reiniciarPosicion) return;
+
+            vidas--;
+            sacudidaCamara = 12;
+            crearParticulas(marciano.x + marciano.w / 2, marciano.y + marciano.h / 2, '#ef4444', 18, 4);
+            agregarMensajeFlotante(marciano.x, marciano.y - 15, motivo, '#fda4af');
+            actualizarHUD();
 
             if (vidas <= 0) {
-                alert('💥 ¡JUEGO TERMINADO! Puntos: ' + puntaje);
-                vidas = 3;
-                puntaje = 0;
-                rocas = [];
-                comida = [];
-                balas = [];
-                nave.x = canvas.width / 2 - nave.w / 2;
-                nave.y = canvas.height - 170;
-                document.getElementById('puntaje').textContent = '0';
-                actualizarVidas();
+                finalizarJuego(false);
+                return;
+            }
+
+            marciano.invulnerable = 90;
+            if (reiniciarPosicion) {
+                marciano.x = marciano.puntoSeguroX;
+                marciano.y = marciano.puntoSeguroY - 10;
+                marciano.vx = 0;
+                marciano.vy = 0;
+            } else {
+                marciano.vy = -7;
             }
         }
 
-        function dibujarGalaxia() {
-            const gradFondo = ctx.createRadialGradient(
-                canvas.width * 0.5,
-                canvas.height * 0.35,
-                20,
-                canvas.width * 0.5,
-                canvas.height * 0.5,
-                Math.max(canvas.width, canvas.height) * 0.85
-            );
-            gradFondo.addColorStop(0, '#140b2e');
-            gradFondo.addColorStop(0.55, '#09091c');
-            gradFondo.addColorStop(1, '#03030a');
-            ctx.fillStyle = gradFondo;
+        function finalizarJuego(victoria) {
+            juegoTerminado = true;
+            const modal = document.getElementById('modalFin');
+            const titulo = document.getElementById('modalTitulo');
+            const mensaje = document.getElementById('modalMensaje');
+
+            if (victoria) {
+                titulo.textContent = "🛸 ¡Nave Reparada con Éxito!";
+                titulo.style.color = "#4ade80";
+                mensaje.textContent = "Exploraste todo el planeta desértico, superaste los pozos volcánicos y recuperaste las 10 piezas clave de tu nave.";
+            } else {
+                titulo.textContent = "💥 Traje Espacial Dañado";
+                titulo.style.color = "#f87171";
+                mensaje.textContent = "Los peligros del planeta agotaron tus vidas. ¡Inténtalo de nuevo y vigila los pozos y criaturas!";
+            }
+
+            document.getElementById('modalPuntos').textContent = puntaje;
+            document.getElementById('modalRepuestos').textContent = `${cantidadRepuestos} / ${repuestosNecesarios}`;
+            modal.classList.add('visible');
+        }
+
+        function actualizar() {
+            tiempo += 0.05;
+
+            if (sacudidaCamara > 0) sacudidaCamara *= 0.85;
+            if (marciano.invulnerable > 0) marciano.invulnerable--;
+
+            // Polvo atmosférico ambiental
+            polvoAtmosferico.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy + Math.sin(tiempo + p.x * 0.01) * 0.15;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+            });
+
+            if (juegoTerminado) return;
+
+            // Movimiento horizontal con inercia suave
+            if (teclas['Izquierda']) {
+                marciano.vx = -marciano.velMax;
+                marciano.direccion = -1;
+            } else if (teclas['Derecha']) {
+                marciano.vx = marciano.velMax;
+                marciano.direccion = 1;
+            } else {
+                marciano.vx *= 0.78;
+                if (Math.abs(marciano.vx) < 0.15) marciano.vx = 0;
+            }
+
+            // Recolección continua si se mantiene presionado el botón
+            if (teclas['Recoger']) {
+                intentarRecoger();
+            }
+
+            const prevY = marciano.y;
+            marciano.x += marciano.vx;
+
+            // Límites del mundo
+            if (marciano.x < 20) marciano.x = 20;
+            if (marciano.x > MUNDO_ANCHO - marciano.w - 20) marciano.x = MUNDO_ANCHO - marciano.w - 20;
+
+            // Animación de caminata y partículas de pisadas
+            if (Math.abs(marciano.vx) > 0.5 && marciano.enSuelo) {
+                marciano.faseCaminata += 0.24;
+                if (Math.random() < 0.25) {
+                    crearParticulas(marciano.x + marciano.w / 2, marciano.y + marciano.h, '#c26d3a', 1, 1.2);
+                }
+            } else {
+                marciano.faseCaminata = 0;
+            }
+
+            // Gravedad y movimiento vertical
+            const gravedad = 0.62;
+            marciano.vy += gravedad;
+            marciano.y += marciano.vy;
+
+            const estabaEnSuelo = marciano.enSuelo;
+            marciano.enSuelo = false;
+
+            // Colisión con plataformas rocosas (solo al caer desde arriba)
+            if (marciano.vy >= 0) {
+                for (const plat of plataformas) {
+                    const piesAntes = prevY + marciano.h;
+                    const piesAhora = marciano.y + marciano.h;
+                    if (
+                        marciano.x + marciano.w * 0.75 > plat.x &&
+                        marciano.x + marciano.w * 0.25 < plat.x + plat.w &&
+                        piesAntes <= plat.y + 8 &&
+                        piesAhora >= plat.y
+                    ) {
+                        marciano.y = plat.y - marciano.h;
+                        marciano.vy = 0;
+                        marciano.enSuelo = true;
+                        if (!estabaEnSuelo) {
+                            crearParticulas(marciano.x + marciano.w / 2, plat.y, '#d97742', 6, 2);
+                        }
+                    }
+                }
+            }
+
+            // Colisión con el suelo principal (verificando si hay un pozo debajo)
+            const centroX = marciano.x + marciano.w / 2;
+            const pozoDebajo = estaSobrePozo(centroX, -10);
+
+            if (!pozoDebajo && marciano.y + marciano.h >= nivelSueloBase && marciano.vy >= 0) {
+                marciano.y = nivelSueloBase - marciano.h;
+                marciano.vy = 0;
+                marciano.enSuelo = true;
+
+                if (!estabaEnSuelo) {
+                    crearParticulas(centroX, nivelSueloBase, '#d97742', 8, 2.2);
+                }
+
+                // Guardar último punto seguro lejos de pozos
+                if (!estaSobrePozo(centroX, 45)) {
+                    marciano.puntoSeguroX = marciano.x;
+                    marciano.puntoSeguroY = marciano.y;
+                }
+            }
+
+            // Caída en pozo profundo
+            if (marciano.y > nivelSueloBase + 55) {
+                recibirDano("¡Caíste en un pozo!", true);
+            }
+
+            // Animación de repuestos flotantes
+            repuestos.forEach(r => {
+                if (!r.recogido) {
+                    r.y = r.baseY + Math.sin(tiempo * 1.4 + r.fase) * 5;
+                }
+            });
+
+            // Actualización de criaturas alienígenas
+            criaturas.forEach(c => {
+                c.x += c.vx;
+                c.fase += 0.15;
+                if (c.x <= c.minX || c.x >= c.maxX) {
+                    c.vx *= -1;
+                }
+
+                // Colisión con el marciano
+                const dist = Math.hypot((marciano.x + marciano.w / 2) - c.x, (marciano.y + marciano.h * 0.65) - (c.y - 16));
+                if (dist < 34) {
+                    recibirDano("¡Criatura hostil!", false);
+                }
+            });
+
+            // Partículas y mensajes flotantes
+            particulas = particulas.filter(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.1;
+                p.vida--;
+                return p.vida > 0;
+            });
+
+            mensajesFlotantes = mensajesFlotantes.filter(m => {
+                m.y -= 0.7;
+                m.vida--;
+                return m.vida > 0;
+            });
+
+            // Cámara suave siguiendo al marciano (con anticipación hacia donde mira)
+            const objetivoCamara = marciano.x - canvas.width * 0.36 + marciano.direccion * 60;
+            const maxCamara = Math.max(0, MUNDO_ANCHO - canvas.width);
+            const camaraClamped = Math.max(0, Math.min(maxCamara, objetivoCamara));
+            camaraX += (camaraClamped - camaraX) * 0.1;
+
+            // Actualizar nombre de la zona actual en HUD
+            const zona = zonas.find(z => centroX >= z.inicio && centroX < z.fin);
+            if (zona) {
+                document.getElementById('zonaActual').textContent = `Zona: ${zona.nombre}`;
+            }
+        }
+
+        // ==========================================
+        // RENDERIZADO REALISTA EN CANVAS
+        // ==========================================
+
+        function dibujarCieloYPlanetas() {
+            // Cielo marciano atmosférico con degradado profundo
+            const gradCielo = ctx.createLinearGradient(0, 0, 0, nivelSueloBase);
+            gradCielo.addColorStop(0, '#14080a');
+            gradCielo.addColorStop(0.32, '#3d1514');
+            gradCielo.addColorStop(0.68, '#8c3319');
+            gradCielo.addColorStop(1, '#d96b34');
+            ctx.fillStyle = gradCielo;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Nebulosas
-            nebulosas.forEach((n) => {
-                const gradNeb = ctx.createRadialGradient(n.x, n.y, 10, n.x, n.y, n.radio);
-                gradNeb.addColorStop(0, n.color);
-                gradNeb.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                ctx.fillStyle = gradNeb;
+            // Estrellas tenues en la parte alta
+            ctx.fillStyle = 'rgba(255, 240, 220, 0.55)';
+            for (let i = 0; i < 45; i++) {
+                const sx = ((i * 197) % canvas.width);
+                const sy = ((i * 89) % (canvas.height * 0.35));
+                const r = (i % 3 === 0) ? 1.5 : 0.9;
                 ctx.beginPath();
-                ctx.arc(n.x, n.y, n.radio, 0, Math.PI * 2);
+                ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Sol distante difuso
+            const solX = canvas.width * 0.78 - camaraX * 0.02;
+            const solY = canvas.height * 0.22;
+            const gradSol = ctx.createRadialGradient(solX, solY, 8, solX, solY, 110);
+            gradSol.addColorStop(0, 'rgba(255, 245, 210, 0.95)');
+            gradSol.addColorStop(0.25, 'rgba(255, 180, 100, 0.45)');
+            gradSol.addColorStop(1, 'rgba(255, 120, 50, 0)');
+            ctx.fillStyle = gradSol;
+            ctx.beginPath();
+            ctx.arc(solX, solY, 110, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Gran planeta anillado en el horizonte (paralaje muy lento)
+            const planX = canvas.width * 0.28 - camaraX * 0.035;
+            const planY = canvas.height * 0.25;
+            ctx.save();
+            ctx.translate(planX, planY);
+            const gradPlaneta = ctx.createRadialGradient(-14, -14, 6, 0, 0, 48);
+            gradPlaneta.addColorStop(0, '#fed7aa');
+            gradPlaneta.addColorStop(0.5, '#c2410c');
+            gradPlaneta.addColorStop(1, '#431407');
+            ctx.fillStyle = gradPlaneta;
+            ctx.beginPath();
+            ctx.arc(0, 0, 46, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Anillo del planeta
+            ctx.strokeStyle = 'rgba(253, 186, 116, 0.42)';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.ellipse(0, 2, 84, 16, -0.22, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            // Segunda luna pequeña
+            const lunaX = canvas.width * 0.56 - camaraX * 0.05;
+            const lunaY = canvas.height * 0.16;
+            ctx.fillStyle = '#9a3412';
+            ctx.beginPath();
+            ctx.arc(lunaX, lunaY, 15, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function dibujarMontanasParalaje() {
+            // Capa lejana de cordilleras
+            ctx.fillStyle = '#5c1f12';
+            ctx.beginPath();
+            ctx.moveTo(0, nivelSueloBase);
+            for (let x = 0; x <= canvas.width + 120; x += 120) {
+                const mundoX = x + camaraX * 0.18;
+                const altura = 140 + Math.sin(mundoX * 0.004) * 55 + Math.cos(mundoX * 0.011) * 30;
+                ctx.lineTo(x, nivelSueloBase - altura);
+            }
+            ctx.lineTo(canvas.width, nivelSueloBase);
+            ctx.closePath();
+            ctx.fill();
+
+            // Capa intermedia de mesetas y cañones
+            ctx.fillStyle = '#782914';
+            ctx.beginPath();
+            ctx.moveTo(0, nivelSueloBase);
+            for (let x = 0; x <= canvas.width + 90; x += 90) {
+                const mundoX = x + camaraX * 0.38;
+                const altura = 75 + Math.sin(mundoX * 0.007 + 1) * 38 + Math.cos(mundoX * 0.019) * 18;
+                ctx.lineTo(x, nivelSueloBase - altura);
+            }
+            ctx.lineTo(canvas.width, nivelSueloBase);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function dibujarNaveAveriada() {
+            // Nave espacial estrellada al principio del planeta (x = 95)
+            const nx = 95;
+            const ny = nivelSueloBase - 12;
+
+            ctx.save();
+            ctx.translate(nx, ny);
+            ctx.rotate(-0.18); // Inclinada por el impacto
+
+            // Sombra en el suelo
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.ellipse(0, 12, 68, 12, 0.18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Patas de aterrizaje dobladas
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(-35, 0);
+            ctx.lineTo(-50, 16);
+            ctx.moveTo(35, 0);
+            ctx.lineTo(44, 14);
+            ctx.stroke();
+
+            // Casco metálico del platillo / nave
+            const gradCasco = ctx.createLinearGradient(0, -36, 0, 10);
+            gradCasco.addColorStop(0, '#cbd5e1');
+            gradCasco.addColorStop(0.5, '#64748b');
+            gradCasco.addColorStop(1, '#1e293b');
+            ctx.fillStyle = gradCasco;
+            ctx.beginPath();
+            ctx.ellipse(0, -10, 62, 18, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cúpula de cristal agrietada
+            const gradCupula = ctx.createRadialGradient(-8, -28, 3, 0, -24, 28);
+            gradCupula.addColorStop(0, 'rgba(186, 230, 253, 0.85)');
+            gradCupula.addColorStop(1, 'rgba(14, 116, 144, 0.45)');
+            ctx.fillStyle = gradCupula;
+            ctx.beginPath();
+            ctx.arc(0, -20, 26, Math.PI, 0);
+            ctx.fill();
+
+            // Luces de emergencia parpadeantes
+            const pulso = (Math.sin(tiempo * 4) + 1) * 0.5;
+            ctx.fillStyle = `rgba(239, 68, 68, ${0.4 + pulso * 0.6})`;
+            ctx.beginPath();
+            ctx.arc(-42, -10, 4, 0, Math.PI * 2);
+            ctx.arc(0, -8, 4, 0, Math.PI * 2);
+            ctx.arc(42, -10, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // Humo saliendo de la nave
+            if (Math.random() < 0.2) {
+                crearParticulas(nx + 15, ny - 28, 'rgba(148, 163, 184, 0.45)', 1, 0.8);
+            }
+        }
+
+        function dibujarTerrenoYPozos() {
+            // Dibujar segmentos de tierra firme entre pozos
+            let cursorX = 0;
+            const alturaTierra = canvas.height - nivelSueloBase;
+
+            const tramos = [];
+            for (const p of pozos) {
+                tramos.push({ x: cursorX, w: p.x - cursorX });
+                cursorX = p.x + p.ancho;
+            }
+            tramos.push({ x: cursorX, w: MUNDO_ANCHO - cursorX });
+
+            tramos.forEach(t => {
+                if (t.x + t.w < camaraX - 50 || t.x > camaraX + canvas.width + 50) return;
+
+                // Subsuelo estratificado
+                const gradTierra = ctx.createLinearGradient(0, nivelSueloBase, 0, canvas.height);
+                gradTierra.addColorStop(0, '#c2592b');
+                gradTierra.addColorStop(0.18, '#9a3c1a');
+                gradTierra.addColorStop(0.55, '#66240f');
+                gradTierra.addColorStop(1, '#2b0d05');
+
+                ctx.fillStyle = gradTierra;
+                ctx.fillRect(t.x, nivelSueloBase, t.w, alturaTierra);
+
+                // Borde iluminado superior de arena/roca
+                ctx.fillStyle = '#e07a44';
+                ctx.fillRect(t.x, nivelSueloBase, t.w, 6);
+
+                // Bordes rocosos en los precipicios junto a los pozos
+                ctx.fillStyle = '#4a1809';
+                ctx.fillRect(t.x, nivelSueloBase, 6, alturaTierra);
+                ctx.fillRect(t.x + t.w - 6, nivelSueloBase, 6, alturaTierra);
+            });
+
+            // Dibujar los pozos con lava / energía volcánica en el fondo
+            pozos.forEach(p => {
+                if (p.x + p.ancho < camaraX - 50 || p.x > camaraX + canvas.width + 50) return;
+
+                // Oscuridad profunda del abismo
+                ctx.fillStyle = '#0d0402';
+                ctx.fillRect(p.x, nivelSueloBase + 4, p.ancho, alturaTierra);
+
+                // Resplandor inferior de lava o plasma alienígena
+                const esAcido = p.tipo === 'acido';
+                const colorBase = esAcido ? '16, 185, 129' : '249, 115, 22';
+                const colorBrillo = esAcido ? '#6ee7b7' : '#fde047';
+
+                const gradPozo = ctx.createLinearGradient(0, canvas.height - 45, 0, canvas.height);
+                gradPozo.addColorStop(0, `rgba(${colorBase}, 0)`);
+                gradPozo.addColorStop(0.6, `rgba(${colorBase}, 0.55)`);
+                gradPozo.addColorStop(1, `rgba(${colorBase}, 0.95)`);
+                ctx.fillStyle = gradPozo;
+                ctx.fillRect(p.x, canvas.height - 45, p.ancho, 45);
+
+                // Ondas brillantes en el fondo del pozo
+                ctx.fillStyle = colorBrillo;
+                const ola = Math.sin(tiempo * 3 + p.x) * 3;
+                ctx.fillRect(p.x + 8, canvas.height - 12 + ola, p.ancho - 16, 5);
+            });
+
+            // Cráteres en el suelo
+            crateresFondo.forEach(c => {
+                if (c.x + c.radio < camaraX || c.x - c.radio > camaraX + canvas.width) return;
+                ctx.fillStyle = 'rgba(65, 22, 10, 0.55)';
+                ctx.beginPath();
+                ctx.ellipse(c.x, nivelSueloBase + 26, c.radio, 9, 0, 0, Math.PI * 2);
                 ctx.fill();
             });
 
-            // Estrellas
-            estrellas.forEach((s) => {
-                ctx.save();
-                ctx.globalAlpha = s.brillo;
-                ctx.fillStyle = s.color;
+            // Piedras texturizadas
+            rocasSuelo.forEach(r => {
+                if (r.x < camaraX - 20 || r.x > camaraX + canvas.width + 20) return;
+                ctx.fillStyle = '#591e0c';
                 ctx.beginPath();
-                ctx.arc(s.x, s.y, s.tam, 0, Math.PI * 2);
+                ctx.ellipse(r.x, nivelSueloBase + r.offsetY, r.w, r.h, 0, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.restore();
             });
+        }
 
-            // Estrellas fugaces
-            estrellasFugaces.forEach((ef) => {
-                ctx.strokeStyle = 'rgba(200, 240, 255, 0.85)';
+        function dibujarPlataformas() {
+            plataformas.forEach(plat => {
+                if (plat.x + plat.w < camaraX - 40 || plat.x > camaraX + canvas.width + 40) return;
+
+                // Sombra proyectada debajo de la plataforma flotante/saliente
+                ctx.fillStyle = 'rgba(20, 6, 2, 0.35)';
+                ctx.beginPath();
+                ctx.ellipse(plat.x + plat.w / 2, plat.y + plat.h + 14, plat.w * 0.44, 6, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cuerpo rocoso con volumen 3D
+                const gradPlat = ctx.createLinearGradient(0, plat.y, 0, plat.y + plat.h);
+                gradPlat.addColorStop(0, '#d9723c');
+                gradPlat.addColorStop(0.3, '#9c3e1b');
+                gradPlat.addColorStop(1, '#4a1909');
+
+                ctx.fillStyle = gradPlat;
+                ctx.beginPath();
+                ctx.roundRect(plat.x, plat.y, plat.w, plat.h, [8, 8, 14, 14]);
+                ctx.fill();
+
+                // Borde superior iluminado
+                ctx.strokeStyle = '#f59e6c';
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.moveTo(ef.x, ef.y);
-                ctx.lineTo(ef.x - ef.vx * 3, ef.y - ef.vy * 3);
+                ctx.moveTo(plat.x + 6, plat.y + 1);
+                ctx.lineTo(plat.x + plat.w - 6, plat.y + 1);
                 ctx.stroke();
             });
         }
 
-        function dibujarOVNI() {
-            const cx = nave.x + nave.w / 2;
-            const cy = nave.y + nave.h / 2;
+        function dibujarFloraAlien() {
+            flora.forEach(f => {
+                if (f.x < camaraX - 50 || f.x > camaraX + canvas.width + 50) return;
 
-            // Suave resplandor inferior del OVNI
-            const hazGrad = ctx.createLinearGradient(cx, cy + 8, cx, cy + 36);
-            hazGrad.addColorStop(0, naveMejorada ? 'rgba(0, 245, 160, 0.35)' : 'rgba(120, 220, 255, 0.25)');
-            hazGrad.addColorStop(1, 'rgba(0, 245, 160, 0)');
-            ctx.fillStyle = hazGrad;
-            ctx.beginPath();
-            ctx.moveTo(cx - 14, cy + 8);
-            ctx.lineTo(cx + 14, cy + 8);
-            ctx.lineTo(cx + 26, cy + 36);
-            ctx.lineTo(cx - 26, cy + 36);
-            ctx.closePath();
-            ctx.fill();
+                const balanceo = Math.sin(tiempo * 1.2 + f.fase) * 4;
+                ctx.save();
+                ctx.translate(f.x, f.y);
+                ctx.scale(f.escala, f.escala);
 
-            // Cúpula superior de cristal
-            ctx.fillStyle = naveMejorada ? 'rgba(120, 255, 210, 0.78)' : 'rgba(145, 230, 255, 0.72)';
-            ctx.beginPath();
-            ctx.arc(cx, cy - 4, 17, Math.PI, 0);
-            ctx.fill();
+                if (f.tipo === 0) {
+                    // Tallo bioluminiscente con bulbo brillante
+                    ctx.strokeStyle = '#115e59';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.quadraticCurveTo(balanceo, -22, balanceo * 1.5, -42);
+                    ctx.stroke();
 
-            // Reflejo en la cúpula
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(cx, cy - 4, 12, Math.PI * 1.15, Math.PI * 1.55);
-            ctx.stroke();
-
-            // Platillo / disco metálico principal
-            ctx.fillStyle = naveMejorada ? '#00d98b' : '#b8c4d4';
-            ctx.beginPath();
-            ctx.ellipse(cx, cy + 4, nave.w / 2, 13, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = naveMejorada ? '#80ffdb' : '#e2e8f0';
-            ctx.lineWidth = 1.5;
-            ctx.stroke();
-
-            // Luces parpadeantes alrededor del platillo
-            const lucesX = [-22, -11, 0, 11, 22];
-            const coloresLuces = ['#ffbe0b', '#ff006e', '#3a86ff', '#00f5d4', '#fb5607'];
-            lucesX.forEach((offsetX, idx) => {
-                const encendida = Math.floor(tiempoAnimacion + idx) % 2 === 0;
-                ctx.fillStyle = encendida ? coloresLuces[idx % coloresLuces.length] : '#3a3f54';
-                ctx.beginPath();
-                ctx.arc(cx + offsetX, cy + 5, 3.3, 0, Math.PI * 2);
-                ctx.fill();
+                    ctx.fillStyle = f.color;
+                    ctx.shadowColor = f.color;
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(balanceo * 1.5, -44, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (f.tipo === 1) {
+                    // Hongos cristalinos alienígenas
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.fillRect(-3, -24, 6, 24);
+                    ctx.fillStyle = f.color;
+                    ctx.beginPath();
+                    ctx.arc(0, -24, 15, Math.PI, 0);
+                    ctx.fill();
+                } else {
+                    // Cactus marciano ramificado
+                    ctx.fillStyle = '#15803d';
+                    ctx.beginPath();
+                    ctx.roundRect(-5, -44, 10, 44, 5);
+                    ctx.roundRect(-16, -32, 12, 7, 3);
+                    ctx.roundRect(-16, -38, 6, 12, 3);
+                    ctx.roundRect(4, -26, 12, 7, 3);
+                    ctx.roundRect(10, -34, 6, 14, 3);
+                    ctx.fill();
+                }
+                ctx.restore();
             });
         }
 
+        function dibujarRepuestos() {
+            const cxMarciano = marciano.x + marciano.w / 2;
+            const cyMarciano = marciano.y + marciano.h / 2;
+
+            repuestos.forEach(r => {
+                if (r.recogido) return;
+                if (r.x < camaraX - 60 || r.x > camaraX + canvas.width + 60) return;
+
+                const cerca = Math.hypot(cxMarciano - r.x, cyMarciano - r.y) < 68;
+
+                // Aura energética pulsante
+                const radioAura = 24 + Math.sin(tiempo * 3 + r.fase) * 4;
+                const gradAura = ctx.createRadialGradient(r.x, r.y, 2, r.x, r.y, radioAura);
+                gradAura.addColorStop(0, cerca ? 'rgba(74, 222, 128, 0.7)' : 'rgba(56, 189, 248, 0.55)');
+                gradAura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = gradAura;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, radioAura, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Pieza metálica detallada (engranaje / núcleo tecnológico)
+                ctx.save();
+                ctx.translate(r.x, r.y);
+                ctx.rotate(Math.sin(tiempo + r.fase) * 0.25);
+
+                // Cuerpo metálico plateado/dorado
+                ctx.fillStyle = '#e2e8f0';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-13, -11, 26, 22, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Núcleo brillante interior
+                ctx.fillStyle = cerca ? '#4ade80' : '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Dientes/conectores laterales
+                ctx.fillStyle = '#f59e0b';
+                ctx.fillRect(-16, -4, 4, 8);
+                ctx.fillRect(12, -4, 4, 8);
+                ctx.restore();
+
+                // Indicador visual cuando el marciano está cerca para recoger
+                if (cerca) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 12px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('✋ Recoger', r.x, r.y - 26);
+                }
+            });
+        }
+
+        function dibujarCriaturas() {
+            criaturas.forEach(c => {
+                if (c.x < camaraX - 60 || c.x > camaraX + canvas.width + 60) return;
+
+                ctx.save();
+                ctx.translate(c.x, c.y);
+
+                // Sombra en el suelo
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 22, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const dir = c.vx >= 0 ? 1 : -1;
+                ctx.scale(dir, 1);
+
+                if (c.tipo === 'escarabajo') {
+                    // Patas articuladas animadas
+                    ctx.strokeStyle = '#4c1d95';
+                    ctx.lineWidth = 3;
+                    for (let i = -1; i <= 1; i++) {
+                        const paso = Math.sin(c.fase + i * 2) * 4;
+                        ctx.beginPath();
+                        ctx.moveTo(i * 9, -10);
+                        ctx.lineTo(i * 12 + paso, 0);
+                        ctx.stroke();
+                    }
+                    // Caparazón quitinoso brillante
+                    const gradCap = ctx.createLinearGradient(0, -28, 0, -6);
+                    gradCap.addColorStop(0, '#a855f7');
+                    gradCap.addColorStop(1, '#581c87');
+                    ctx.fillStyle = gradCap;
+                    ctx.beginPath();
+                    ctx.arc(0, -10, 19, Math.PI, 0);
+                    ctx.fill();
+
+                    // Ojos brillantes agresivos
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.arc(11, -15, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (c.tipo === 'cangrejo') {
+                    // Cangrejo rocoso con pinzas
+                    const paso = Math.sin(c.fase) * 4;
+                    ctx.strokeStyle = '#991b1b';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(-12, -10); ctx.lineTo(-16 - paso, 0);
+                    ctx.moveTo(0, -10); ctx.lineTo(paso, 0);
+                    ctx.moveTo(12, -10); ctx.lineTo(16 - paso, 0);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -15, 20, 11, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Pinza frontal
+                    ctx.fillStyle = '#f97316';
+                    ctx.beginPath();
+                    ctx.arc(20, -18 + Math.sin(c.fase) * 2, 6, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Ojos en tallos
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(6, -26, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    // Medusa flotante bioluminiscente
+                    const flotaY = -24 + Math.sin(c.fase * 0.7) * 6;
+                    ctx.strokeStyle = 'rgba(45, 212, 191, 0.7)';
+                    ctx.lineWidth = 2.5;
+                    for (let i = -8; i <= 8; i += 8) {
+                        ctx.beginPath();
+                        ctx.moveTo(i, flotaY + 6);
+                        ctx.quadraticCurveTo(i + Math.sin(c.fase + i) * 5, flotaY + 15, i, flotaY + 22);
+                        ctx.stroke();
+                    }
+
+                    ctx.fillStyle = 'rgba(20, 184, 166, 0.85)';
+                    ctx.beginPath();
+                    ctx.arc(0, flotaY + 6, 16, Math.PI, 0);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(6, flotaY, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function dibujarMarciano() {
+            // Parpadeo cuando es invulnerable tras recibir daño
+            if (marciano.invulnerable > 0 && Math.floor(marciano.invulnerable / 5) % 2 === 0) {
+                return;
+            }
+
+            const cx = marciano.x + marciano.w / 2;
+            const cy = marciano.y + marciano.h / 2;
+            const dir = marciano.direccion;
+
+            // Sombra proyectada en el suelo si está cerca de tierra firme
+            if (!estaSobrePozo(cx, -5)) {
+                const alturaSobreSuelo = Math.max(0, nivelSueloBase - (marciano.y + marciano.h));
+                const escalaSombra = Math.max(0.25, 1 - alturaSobreSuelo / 220);
+                ctx.fillStyle = `rgba(15, 5, 2, ${0.42 * escalaSombra})`;
+                ctx.beginPath();
+                ctx.ellipse(cx, nivelSueloBase + 2, 20 * escalaSombra, 5 * escalaSombra, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(dir, 1);
+
+            const balanceoCaminar = Math.sin(marciano.faseCaminata) * 7;
+            const reboteCuerpo = marciano.enSuelo ? Math.abs(Math.cos(marciano.faseCaminata)) * -2.5 : -3;
+
+            // Mochila propulsora espacial en la espalda
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.roundRect(-22, -6 + reboteCuerpo, 11, 26, 4);
+            ctx.fill();
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(-20, -2 + reboteCuerpo, 4, 10);
+
+            // Piernas animadas con botas espaciales
+            ctx.strokeStyle = '#16a34a';
+            ctx.lineWidth = 7;
+            ctx.lineCap = 'round';
+
+            // Pierna trasera
+            ctx.beginPath();
+            ctx.moveTo(-4, 16 + reboteCuerpo);
+            ctx.lineTo(-4 - balanceoCaminar, 30);
+            ctx.stroke();
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.roundRect(-9 - balanceoCaminar, 27, 12, 7, 3);
+            ctx.fill();
+
+            // Pierna delantera
+            ctx.beginPath();
+            ctx.moveTo(5, 16 + reboteCuerpo);
+            ctx.lineTo(5 + balanceoCaminar, 30);
+            ctx.stroke();
+            ctx.fillStyle = '#475569';
+            ctx.beginPath();
+            ctx.roundRect(0 + balanceoCaminar, 27, 12, 7, 3);
+            ctx.fill();
+
+            // Torso con traje de exploración
+            const gradTorso = ctx.createLinearGradient(-14, -8, 14, 20);
+            gradTorso.addColorStop(0, '#4ade80');
+            gradTorso.addColorStop(1, '#15803d');
+            ctx.fillStyle = gradTorso;
+            ctx.beginPath();
+            ctx.ellipse(0, 6 + reboteCuerpo, 15, 17, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cinturón tecnológico
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-14, 11 + reboteCuerpo, 28, 5);
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillRect(-2, 10 + reboteCuerpo, 7, 7);
+
+            // Brazo animado
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(2, -1 + reboteCuerpo);
+            ctx.lineTo(4 - balanceoCaminar * 0.8, 13 + reboteCuerpo);
+            ctx.stroke();
+
+            // Cabeza del marciano con sombreado suave
+            const gradCabeza = ctx.createRadialGradient(4, -22 + reboteCuerpo, 3, 0, -18 + reboteCuerpo, 20);
+            gradCabeza.addColorStop(0, '#86efac');
+            gradCabeza.addColorStop(0.7, '#22c55e');
+            gradCabeza.addColorStop(1, '#15803d');
+            ctx.fillStyle = gradCabeza;
+            ctx.beginPath();
+            ctx.arc(2, -18 + reboteCuerpo, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Ojos expresivos mirando hacia adelante
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(9, -20 + reboteCuerpo, 5.5, 6.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(11, -20 + reboteCuerpo, 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(12, -21.5 + reboteCuerpo, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Antenas con puntas luminosas
+            const oscAntena = Math.sin(tiempo * 3 + marciano.faseCaminata) * 2.5;
+            ctx.strokeStyle = '#16a34a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-4, -34 + reboteCuerpo);
+            ctx.lineTo(-9 + oscAntena, -46 + reboteCuerpo);
+            ctx.moveTo(5, -34 + reboteCuerpo);
+            ctx.lineTo(8 + oscAntena, -46 + reboteCuerpo);
+            ctx.stroke();
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.arc(-9 + oscAntena, -46 + reboteCuerpo, 3.5, 0, Math.PI * 2);
+            ctx.arc(8 + oscAntena, -46 + reboteCuerpo, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function dibujarParticulasYMensajes() {
+            particulas.forEach(p => {
+                ctx.globalAlpha = Math.max(0, p.vida / p.maxVida);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radio, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            mensajesFlotantes.forEach(m => {
+                ctx.globalAlpha = Math.max(0, m.vida / m.maxVida);
+                ctx.fillStyle = m.color;
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(m.texto, m.x, m.y);
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        function dibujarMinimapa() {
+            // Barra de progreso de exploración en la parte superior central
+            const anchoBarra = Math.min(220, canvas.width * 0.28);
+            const xBarra = (canvas.width - anchoBarra) / 2;
+            const yBarra = 16;
+
+            ctx.fillStyle = 'rgba(20, 8, 4, 0.72)';
+            ctx.strokeStyle = 'rgba(255, 170, 90, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(xBarra, yBarra, anchoBarra, 10, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Puntos de repuestos restantes en el radar
+            repuestos.forEach(r => {
+                if (!r.recogido) {
+                    const rx = xBarra + (r.x / MUNDO_ANCHO) * anchoBarra;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(rx, yBarra + 5, 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // Posición del marciano en el radar
+            const mx = xBarra + (marciano.x / MUNDO_ANCHO) * anchoBarra;
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath();
+            ctx.arc(mx, yBarra + 5, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
         function dibujar() {
-            dibujarGalaxia();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // Rocas espaciales
-            rocas.forEach((r) => {
-                ctx.fillStyle = '#6c757d';
-                ctx.beginPath();
-                ctx.ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2, 0, 0, Math.PI * 2);
-                ctx.fill();
+            // 1. Fondo atmosférico y paralaje
+            dibujarCieloYPlanetas();
+            dibujarMontanasParalaje();
 
-                ctx.fillStyle = '#adb5bd';
+            // 2. Mundo desplazado por la cámara
+            ctx.save();
+            const shakeX = (Math.random() - 0.5) * sacudidaCamara;
+            const shakeY = (Math.random() - 0.5) * sacudidaCamara;
+            ctx.translate(-camaraX + shakeX, shakeY);
+
+            dibujarTerrenoYPozos();
+            dibujarNaveAveriada();
+            dibujarFloraAlien();
+            dibujarPlataformas();
+            dibujarRepuestos();
+            dibujarCriaturas();
+            dibujarMarciano();
+            dibujarParticulasYMensajes();
+
+            ctx.restore();
+
+            // 3. Polvo atmosférico en primer plano
+            polvoAtmosferico.forEach(p => {
+                ctx.fillStyle = `rgba(255, 195, 145, ${p.alfa})`;
                 ctx.beginPath();
-                ctx.arc(r.x + r.w * 0.3, r.y + r.h * 0.4, 5, 0, Math.PI * 2);
-                ctx.arc(r.x + r.w * 0.7, r.y + r.h * 0.6, 4, 0, Math.PI * 2);
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
                 ctx.fill();
             });
 
-            // Frutas / suministros
-            ctx.font = '24px Arial';
-            comida.forEach((c) => ctx.fillText(c.tipo, c.x, c.y + 22));
-
-            // OVNI
-            dibujarOVNI();
-
-            // Disparos láser
-            ctx.fillStyle = naveMejorada ? '#00f5a0' : '#ffe66d';
-            balas.forEach((b) => {
-                ctx.fillRect(b.x, b.y, b.w, b.h);
-            });
+            // 4. Radar superior de exploración
+            dibujarMinimapa();
         }
 
         function loop() {
@@ -591,7 +1614,11 @@
             requestAnimationFrame(loop);
         }
 
-        loop();
+        window.onload = function () {
+            inicializarMundo();
+            loop();
+        };
     </script>
 </body>
 </html>
+```
